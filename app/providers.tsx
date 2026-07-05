@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/components/app-shell/theme-provider";
 import { makeQueryClient } from "@/lib/query-client";
 import { installSyncListeners } from "@/lib/offline/sync";
 import { installCacheIsolation } from "@/lib/auth/install-cache-isolation";
+import { installGlobalErrorReporter } from "@/lib/error-reporter";
 import { NavigationProvider } from "@/lib/nav-context";
 import { PageTitleProvider } from "@/lib/page-title-context";
 
@@ -23,6 +24,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const stopSync = installSyncListeners();
     const stopCache = installCacheIsolation();
+    installGlobalErrorReporter();
     return () => { stopSync(); stopCache(); };
   }, []);
 

@@ -4537,17 +4537,17 @@ function Mv2Style() {
       /* Co-brand (Gainly × coach): turn the neutral accent into Gainly pink.
          Applies in both themes; placed last so it wins over the light override. */
       html.gainly-cobrand .mv2 {
-        --accent-fg: #ff3d8a;
-        --accent-soft: rgba(255,61,138,0.12);
-        --accent-line: rgba(255,61,138,0.4);
+        --accent-fg: color-mix(in srgb, var(--brand-accent, #ff1d8c) 88%, white);
+        --accent-soft: color-mix(in srgb, var(--brand-accent, #ff1d8c) 12%, transparent);
+        --accent-line: color-mix(in srgb, var(--brand-accent, #ff1d8c) 40%, transparent);
         --accent-contrast: #ffffff;
-        /* Co-brand collapses the rainbow to solid Gainly pink. */
-        --cta-bg: #ff1d8c;
+        /* Co-brand collapses the rainbow to the coach's solid accent. */
+        --cta-bg: var(--brand-accent, #ff1d8c);
         --cta-fg: #ffffff;
-        --cta-glow: rgba(255,29,140,0.35);
-        --day1-fg: #ff7aa8;
-        --day1-bg: rgba(255,122,168,0.10);
-        --day1-line: rgba(255,122,168,0.35);
+        --cta-glow: color-mix(in srgb, var(--brand-accent, #ff1d8c) 35%, transparent);
+        --day1-fg: color-mix(in srgb, var(--brand-accent, #ff1d8c) 60%, white);
+        --day1-bg: color-mix(in srgb, var(--brand-accent, #ff1d8c) 10%, transparent);
+        --day1-line: color-mix(in srgb, var(--brand-accent, #ff1d8c) 30%, transparent);
       }
       .mv2 .mv2-row { transition: background 0.12s; }
       .mv2 .mv2-row:hover { background: var(--row-hover); }

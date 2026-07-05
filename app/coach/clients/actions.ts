@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import type { BigThreeKey } from "@/lib/powerlifting";
+import { TIERS, isTier } from "@/lib/tiers";
 
 // Coach's competition-lift pick for a client. RLS ("coach manages own
 // relations") scopes the update to the caller's own coach_clients rows.
@@ -26,7 +27,35 @@ export async function inviteClient(coachId: string, email: string, name?: string
   if (!user || user.id !== coachId) throw new Error("Unauthorized");
 
   const serviceClient = createServiceClient();
-  const siteUrl = "https://gainly-lilac.vercel.app";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://gainly-lilac.vercel.app";
+
+  // 0. Tier cap (UX check — the authoritative guard lives in
+  //    accept_invitation, which also serializes concurrent accepts).
+  //    Pending invitations consume slots so a coach can't mass-pre-invite.
+  const { data: me } = await serviceClient
+    .from("profiles")
+    .select("subscription_tier")
+    .eq("id", coachId)
+    .single();
+  const tier = me && isTier(me.subscription_tier) ? me.subscription_tier : "aloitus";
+  const limit = TIERS[tier].limit;
+  if (limit != null) {
+    const [{ count: active }, { count: invited }] = await Promise.all([
+      serviceClient
+        .from("coach_clients")
+        .select("*", { count: "exact", head: true })
+        .eq("coach_id", coachId)
+        .eq("status", "active"),
+      serviceClient
+        .from("invitations")
+        .select("*", { count: "exact", head: true })
+        .eq("coach_id", coachId)
+        .eq("status", "pending"),
+    ]);
+    if ((active ?? 0) + (invited ?? 0) >= limit) {
+      return { type: "limit" as const, limit, active: active ?? 0 };
+    }
+  }
 
   // 1. Always insert an invitations row. coach_clients is never written
   //    here — only accept_invitation (SECURITY DEFINER) creates that link

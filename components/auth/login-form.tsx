@@ -3,18 +3,21 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { LoginSchema, type LoginInput } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Turnstile, isTurnstileConfigured, type TurnstileHandle } from "@/components/auth/turnstile";
 
 export function LoginForm({ next }: { next?: string }) {
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
   const [isRedirecting, setIsRedirecting] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const captchaRef = useRef<TurnstileHandle | null>(null);
   const {
     register,
     handleSubmit,
@@ -23,10 +26,19 @@ export function LoginForm({ next }: { next?: string }) {
 
   const onSubmit = handleSubmit(async (values) => {
     setServerError(null);
+    if (isTurnstileConfigured() && !captchaToken) {
+      setServerError("Vahvista ettet ole botti.");
+      return;
+    }
     const supabase = createClient();
-    const { error } = await supabase.auth.signInWithPassword(values);
+    const { error } = await supabase.auth.signInWithPassword({
+      ...values,
+      options: captchaToken ? { captchaToken } : undefined,
+    });
     if (error) {
       setServerError(error.message);
+      captchaRef.current?.reset();
+      setCaptchaToken(null);
       return;
     }
     setIsRedirecting(true);
@@ -38,8 +50,19 @@ export function LoginForm({ next }: { next?: string }) {
     <form onSubmit={onSubmit} className="space-y-4">
       <div>
         <Label htmlFor="email">Sähköposti</Label>
-        <Input id="email" type="email" autoComplete="email" {...register("email")} />
-        {errors.email && <p className="mt-1 text-sm text-destructive">{errors.email.message}</p>}
+        <Input
+          id="email"
+          type="email"
+          autoComplete="email"
+          aria-invalid={!!errors.email}
+          aria-describedby={errors.email ? "email-error" : undefined}
+          {...register("email")}
+        />
+        {errors.email && (
+          <p id="email-error" role="alert" className="mt-1 text-sm text-destructive">
+            {errors.email.message}
+          </p>
+        )}
       </div>
 
       <div>
@@ -49,11 +72,28 @@ export function LoginForm({ next }: { next?: string }) {
             Unohditko salasanan?
           </Link>
         </div>
-        <Input id="password" type="password" autoComplete="current-password" {...register("password")} />
-        {errors.password && <p className="mt-1 text-sm text-destructive">{errors.password.message}</p>}
+        <Input
+          id="password"
+          type="password"
+          autoComplete="current-password"
+          aria-invalid={!!errors.password}
+          aria-describedby={errors.password ? "password-error" : undefined}
+          {...register("password")}
+        />
+        {errors.password && (
+          <p id="password-error" role="alert" className="mt-1 text-sm text-destructive">
+            {errors.password.message}
+          </p>
+        )}
       </div>
 
-      {serverError && <p className="text-sm text-destructive">{serverError}</p>}
+      <Turnstile onToken={setCaptchaToken} onRef={(h) => (captchaRef.current = h)} />
+
+      {serverError && (
+        <p role="alert" className="text-sm text-destructive">
+          {serverError}
+        </p>
+      )}
 
       <Button type="submit" disabled={isSubmitting || isRedirecting} className="w-full">
         {isSubmitting || isRedirecting ? "Kirjaudutaan…" : "Kirjaudu sisään"}

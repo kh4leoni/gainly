@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { createClient, getCachedUser } from "@/lib/supabase/server";
+import { resolveCoachTheme } from "@/lib/branding";
 
 // Server-only — uses next/headers via createClient. Do not import in Client Components.
 
@@ -9,11 +10,11 @@ export const getMeCached = cache(async () => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, role, full_name, avatar_url, phone, email, co_brand_label")
+    .select("id, role, full_name, avatar_url, phone, email, co_brand_label, co_brand_enabled, brand_color, logo_path")
     .eq("id", user.id)
     .single();
   if (error) throw error;
-  return data;
+  return { ...data, theme: resolveCoachTheme(data) };
 });
 
 export const getMyWaistHistoryCached = cache(async () => {
@@ -48,11 +49,17 @@ export const getMyCoachCached = cache(async () => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("coach_clients")
-    .select("profiles:coach_id (full_name, email, phone, co_brand_label)")
+    .select("profiles:coach_id (full_name, email, phone, co_brand_label, co_brand_enabled, brand_color, logo_path)")
     .eq("client_id", user.id)
     .eq("status", "active")
     .maybeSingle();
-  const coach = data?.profiles as unknown as { full_name: string | null; email: string | null; phone: string | null; co_brand_label: string | null } | null;
+  const coach = data?.profiles as unknown as { full_name: string | null; email: string | null; phone: string | null; co_brand_label: string | null; co_brand_enabled: boolean; brand_color: string | null; logo_path: string | null } | null;
   if (!coach) return null;
-  return { name: coach.full_name, email: coach.email, phone: coach.phone, coBrandLabel: coach.co_brand_label };
+  return {
+    name: coach.full_name,
+    email: coach.email,
+    phone: coach.phone,
+    coBrandLabel: coach.co_brand_label,
+    theme: resolveCoachTheme(coach),
+  };
 });

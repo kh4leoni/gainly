@@ -234,20 +234,22 @@ html.light .client-themed {
   --c-pink-fg: #ffffff;
   color-scheme: light;
 }
-/* ── Co-brand accent (Gainly × coach): switch neutral to Gainly pink ─────
-   Also collapse the default rainbow CTA/hero back to solid Gainly pink so
-   the co-branded shell reads as one brand colour, not a spectrum. */
+/* ── Co-brand accent (Gainly × coach): switch neutral to the coach's
+   accent colour. The shell sets --brand-accent from profiles.brand_color;
+   without it the family falls back to Gainly pink #FF1D8C. Also collapse
+   the default rainbow CTA/hero to the solid accent so the co-branded
+   shell reads as one brand colour, not a spectrum. */
 html.gainly-cobrand .client-app,
 html.gainly-cobrand .client-themed {
-  --c-pink: #FF1D8C;
-  --c-pink-dim: rgba(255,29,140,0.12);
-  --c-pink-glow: rgba(255,29,140,0.40);
+  --c-pink: var(--brand-accent, #FF1D8C);
+  --c-pink-dim: color-mix(in srgb, var(--brand-accent, #FF1D8C) 12%, transparent);
+  --c-pink-glow: color-mix(in srgb, var(--brand-accent, #FF1D8C) 40%, transparent);
   --c-pink-fg: #ffffff;
-  --c-cta-bg: #FF1D8C;
+  --c-cta-bg: var(--brand-accent, #FF1D8C);
   --c-cta-fg: #ffffff;
-  --c-cta-glow: rgba(255, 29, 140, 0.40);
-  --c-hero-bg: linear-gradient(135deg, color-mix(in srgb, #FF1D8C 18%, transparent) 0%, color-mix(in srgb, #FF1D8C 12%, transparent) 100%);
-  --c-hero-border: color-mix(in srgb, #FF1D8C 30%, transparent);
+  --c-cta-glow: color-mix(in srgb, var(--brand-accent, #FF1D8C) 40%, transparent);
+  --c-hero-bg: linear-gradient(135deg, color-mix(in srgb, var(--brand-accent, #FF1D8C) 18%, transparent) 0%, color-mix(in srgb, var(--brand-accent, #FF1D8C) 12%, transparent) 100%);
+  --c-hero-border: color-mix(in srgb, var(--brand-accent, #FF1D8C) 30%, transparent);
 }
 
 /* Hide scrollbar on horizontal pagers (progress tabs, week chips) */
@@ -856,14 +858,15 @@ html.light [role="dialog"].client-themed {
 }
 :root.gainly-cobrand .app-splash-shine {
   /* Mask must match the visible logo or the shimmer lands behind the
-     image. The Gainly × Fanni Savela lockup is a different bitmap, so
-     swap the mask and stretch it across the full container width. */
-  -webkit-mask-image: url("/fs%20collab.png");
-  mask-image: url("/fs%20collab.png");
+     image. The co-brand lockup is a different bitmap, so swap the mask
+     (shell sets --cobrand-logo-url from profiles.logo_path) and tint the
+     shimmer with the coach accent. */
+  -webkit-mask-image: var(--cobrand-logo-url, url("/fs%20collab.png"));
+  mask-image: var(--cobrand-logo-url, url("/fs%20collab.png"));
   background-image: linear-gradient(
     100deg,
     transparent 30%,
-    rgba(255, 29, 140, 0.85) 50%,
+    color-mix(in srgb, var(--brand-accent, #FF1D8C) 85%, transparent) 50%,
     transparent 70%
   );
 }

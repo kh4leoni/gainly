@@ -24,6 +24,11 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "*.supabase.co",
       },
+      // Dev only: local Supabase storage serves coach logos over http from
+      // 127.0.0.1 / LAN IP on port 54321.
+      ...(process.env.NODE_ENV === "development"
+        ? [{ protocol: "http" as const, hostname: "**", port: "54321" }]
+        : []),
     ],
   },
   async headers() {

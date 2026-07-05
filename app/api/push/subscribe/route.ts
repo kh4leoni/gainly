@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient, getCachedUser } from "@/lib/supabase/server";
+import { rejectIfCrossOrigin } from "@/lib/api/csrf";
 
 export const dynamic = "force-dynamic";
 
@@ -9,26 +10,6 @@ type SubscribePayload = {
   auth?: unknown;
   user_agent?: unknown;
 };
-
-// Lightweight CSRF defence: any state-changing request to this endpoint
-// must come from our own origin. Browsers always set `Origin` on POST/
-// DELETE (or `Sec-Fetch-Site: same-origin` for fetch requests). Combined
-// with the `SameSite=Lax` cookies Supabase ships, this closes the
-// remaining sub-domain-redirect vector for CSRF.
-function rejectIfCrossOrigin(req: Request): NextResponse | null {
-  const sfs = req.headers.get("sec-fetch-site");
-  if (sfs && sfs !== "same-origin" && sfs !== "none") {
-    return NextResponse.json({ error: "cross-origin request rejected" }, { status: 403 });
-  }
-  const origin = req.headers.get("origin");
-  if (origin) {
-    const allowed = process.env.NEXT_PUBLIC_SITE_URL;
-    if (allowed && origin !== new URL(allowed).origin) {
-      return NextResponse.json({ error: "cross-origin request rejected" }, { status: 403 });
-    }
-  }
-  return null;
-}
 
 export async function POST(req: Request) {
   const csrf = rejectIfCrossOrigin(req);
@@ -59,7 +40,10 @@ export async function POST(req: Request) {
     .select("user_id")
     .eq("endpoint", endpoint)
     .maybeSingle();
-  if (lookupErr) return NextResponse.json({ error: lookupErr.message }, { status: 500 });
+  if (lookupErr) {
+    console.error("push.subscribe lookup failed", lookupErr);
+    return NextResponse.json({ error: "internal error" }, { status: 500 });
+  }
 
   if (existing && existing.user_id !== user.id) {
     return NextResponse.json(
@@ -74,7 +58,10 @@ export async function POST(req: Request) {
       { user_id: user.id, endpoint, p256dh, auth, user_agent: ua, last_seen_at: new Date().toISOString() },
       { onConflict: "endpoint" }
     );
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) {
+    console.error("push.subscribe upsert failed", error);
+    return NextResponse.json({ error: "internal error" }, { status: 500 });
+  }
 
   return NextResponse.json({ ok: true });
 }

@@ -21,6 +21,9 @@ public/sw.js.map
 public/swe-worker-*.js
 
 .claude/
+# playwright artifacts
+test-results/
+playwright-report/
 # Fineli open data CSVs (re-downloadable; imported into DB via import-fineli.ts)
 supabase/scripts/fineli-data/
 supabase/scripts/fineli-tmp/

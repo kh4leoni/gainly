@@ -5,6 +5,7 @@
 // recovery copy isn't misleading.
 
 import { useEffect, useState } from "react";
+import { reportClientError } from "@/lib/error-reporter";
 
 export default function CoachError({
   error,
@@ -13,6 +14,10 @@ export default function CoachError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  useEffect(() => {
+    reportClientError(error, "error-boundary");
+  }, [error]);
+
   const [online, setOnline] = useState(true);
   useEffect(() => {
     setOnline(typeof navigator !== "undefined" ? navigator.onLine : true);

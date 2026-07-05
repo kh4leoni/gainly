@@ -24,6 +24,14 @@ export function InviteClientButton({ coachId }: { coachId: string }) {
     setWorking(true);
     try {
       const result = await inviteClient(coachId, email, name || undefined);
+      if (result.type === "limit") {
+        toast({
+          title: "Asiakaspaikat täynnä",
+          description: `Tilaustasosi sallii ${result.limit} aktiivista asiakasta (nyt ${result.active} + avoimet kutsut). Päivitä taso lisätäksesi asiakkaita.`,
+          variant: "destructive",
+        });
+        return;
+      }
       if (result.type === "invited") {
         toast({ title: "Kutsu lähetetty", description: `Kutsusähköposti lähetetty osoitteeseen ${email}.` });
       } else {

@@ -15,6 +15,7 @@
 // "wait for connectivity" — `reset()` would simply re-fail.
 
 import { useEffect, useState } from "react";
+import { reportClientError } from "@/lib/error-reporter";
 
 export default function ClientError({
   error,
@@ -23,6 +24,10 @@ export default function ClientError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  useEffect(() => {
+    reportClientError(error, "error-boundary");
+  }, [error]);
+
   const [online, setOnline] = useState(true);
   useEffect(() => {
     setOnline(typeof navigator !== "undefined" ? navigator.onLine : true);
