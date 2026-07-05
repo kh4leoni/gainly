@@ -4,6 +4,7 @@ import { updateSession } from "@/lib/supabase/middleware";
 const PUBLIC_PATHS = ["/", "/login", "/signup", "/auth", "/forgot-password"];
 const COACH_PREFIX = "/coach";
 const CLIENT_PREFIX = "/client";
+const ADMIN_PREFIX = "/admin";
 
 const isDev = process.env.NODE_ENV === "development";
 
@@ -20,7 +21,11 @@ const isDev = process.env.NODE_ENV === "development";
 function buildCsp(nonce: string, supabaseOrigin: string, supabaseWsOrigin: string): string {
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
+    // Turnstile loads its widget script from challenges.cloudflare.com.
+    // `'strict-dynamic'` would let our nonce-trusted bootstrap pull it,
+    // but Turnstile's loader is itself injected by inline <script> tags
+    // it generates — we keep an explicit host allowance.
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://challenges.cloudflare.com${isDev ? " 'unsafe-eval'" : ""}`,
     // Style-src keeps unsafe-inline: every CSS-in-JS lib (Tailwind utility
     // overrides, Radix, inline style={{}}) injects style tags, and
     // nonce-styling them in React is fragile. Lower-risk surface than
@@ -31,7 +36,7 @@ function buildCsp(nonce: string, supabaseOrigin: string, supabaseWsOrigin: strin
     `connect-src 'self' ${supabaseOrigin} ${supabaseWsOrigin}${isDev ? " http://*:54321 ws://*:54321" : ""}`,
     "worker-src 'self' blob:",
     "manifest-src 'self'",
-    "frame-src https://www.youtube.com https://player.vimeo.com",
+    "frame-src https://www.youtube.com https://player.vimeo.com https://challenges.cloudflare.com",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -90,30 +95,50 @@ export async function middleware(request: NextRequest) {
 
   // Resolve role. Prefer JWT claim (set by custom_access_token_hook); fall back to DB.
   // Never trust user_metadata — it is user-writable via supabase.auth.updateUser.
-  let role: "coach" | "client" | null =
-    (user.app_metadata as { user_role?: "coach" | "client" })?.user_role ?? null;
+  type Role = "coach" | "client" | "admin";
+  let role: Role | null =
+    (user.app_metadata as { user_role?: Role })?.user_role ?? null;
   if (!role) {
     const { data } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-    role = (data as { role: "coach" | "client" } | null)?.role ?? null;
+    role = (data as { role: Role } | null)?.role ?? null;
   }
+
+  // Role home. Also breaks the old redirect loop where an unknown role
+  // bounced between /coach/dashboard and /client/dashboard forever.
+  const home =
+    role === "admin" ? "/admin" : role === "coach" ? "/coach/dashboard" : "/client/dashboard";
+
+  const redirectTo = (path: string) => {
+    const url = request.nextUrl.clone();
+    url.pathname = path;
+    url.search = "";
+    return NextResponse.redirect(url);
+  };
 
   // Authenticated user hitting "/" → redirect to role home
   if (pathname === "/" || pathname === "/login" || pathname === "/signup") {
-    const url = request.nextUrl.clone();
-    url.pathname = role === "coach" ? "/coach/dashboard" : "/client/dashboard";
-    return NextResponse.redirect(url);
+    return redirectTo(home);
   }
 
-  // Guard role-specific prefixes
+  // Guard role-specific prefixes.
+  // /admin additionally requires an aal2 (MFA-verified) session. The aal
+  // claim is signed into the access token GoTrue issued; updateSession()
+  // already validated that token via getUser(), so decoding it here is
+  // trustworthy. This is only the first gate — app/admin layouts re-verify
+  // role + aal2 server-side, and is_admin() enforces both at the RLS layer.
+  if (pathname.startsWith(ADMIN_PREFIX)) {
+    if (role !== "admin") return redirectTo(home);
+    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    const isMfaPage = pathname === "/admin/mfa";
+    if (aal?.currentLevel !== "aal2" && !isMfaPage) return redirectTo("/admin/mfa");
+    if (aal?.currentLevel === "aal2" && isMfaPage) return redirectTo("/admin");
+    return response;
+  }
   if (pathname.startsWith(COACH_PREFIX) && role !== "coach") {
-    const url = request.nextUrl.clone();
-    url.pathname = "/client/dashboard";
-    return NextResponse.redirect(url);
+    return redirectTo(home);
   }
   if (pathname.startsWith(CLIENT_PREFIX) && role !== "client") {
-    const url = request.nextUrl.clone();
-    url.pathname = "/coach/dashboard";
-    return NextResponse.redirect(url);
+    return redirectTo(home);
   }
 
   return response;

@@ -233,7 +233,8 @@ function OmatTiedotSection({ me }: { me: Me }) {
 }
 
 
-type Coach = { name: string | null; email: string | null; phone: string | null; coBrandLabel?: string | null } | null;
+type CoachTheme = { enabled: boolean; label: string | null; accent: string; logoUrl: string };
+type Coach = { name: string | null; email: string | null; phone: string | null; coBrandLabel?: string | null; theme?: CoachTheme } | null;
 
 function SettingsPanel({ me, coach, closing, onAnimationEnd, hasUnread, markRead }: {
   me: Me;
@@ -518,15 +519,26 @@ export function ClientShell({
 
   useWorkoutPrefetch(me?.id ?? "");
 
-  // Apply Gainly pink only when coach has a co-brand label.
+  // Apply the coach's co-brand accent only when enabled in their theme.
   // Default CSS = plain B/W neutral, so non-cobrand renders without pink flash.
+  const theme = coach?.theme;
   useEffect(() => {
-    const hasCoBrand = !!coach?.coBrandLabel;
     const root = document.documentElement;
-    if (hasCoBrand) root.classList.add("gainly-cobrand");
-    else root.classList.remove("gainly-cobrand");
-    return () => { root.classList.remove("gainly-cobrand"); };
-  }, [coach?.coBrandLabel]);
+    if (theme?.enabled) {
+      root.classList.add("gainly-cobrand");
+      root.style.setProperty("--brand-accent", theme.accent);
+      root.style.setProperty("--cobrand-logo-url", `url("${theme.logoUrl}")`);
+    } else {
+      root.classList.remove("gainly-cobrand");
+      root.style.removeProperty("--brand-accent");
+      root.style.removeProperty("--cobrand-logo-url");
+    }
+    return () => {
+      root.classList.remove("gainly-cobrand");
+      root.style.removeProperty("--brand-accent");
+      root.style.removeProperty("--cobrand-logo-url");
+    };
+  }, [theme?.enabled, theme?.accent, theme?.logoUrl]);
 
   const color = avatarHex(me?.full_name);
   const { hasUnread: changelogUnread, markRead: markChangelogRead } = useChangelog("client");
@@ -543,7 +555,7 @@ export function ClientShell({
         background: "var(--c-bg)",
       }}
     >
-      <AppSplash coBrandLabel={coach?.coBrandLabel ?? null} />
+      <AppSplash theme={theme ? { enabled: theme.enabled, logoUrl: theme.logoUrl } : null} />
       {/* Phones can't be locked to portrait on iOS (Safari ignores manifest
           orientation + screen.orientation.lock), so block landscape with a
           CSS-only overlay. Scoped to the client shell + small heights so

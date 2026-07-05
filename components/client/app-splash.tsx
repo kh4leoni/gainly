@@ -8,7 +8,9 @@ import Image from "next/image";
 // the splash animation.
 const SHOWN_KEY = "gainly_splash_shown";
 
-export function AppSplash({ coBrandLabel }: { coBrandLabel?: string | null }) {
+type SplashTheme = { enabled: boolean; logoUrl: string } | null;
+
+export function AppSplash({ theme }: { theme?: SplashTheme }) {
   // Never render anything during SSR or before the mount effect runs.
   // The previous approach checked sessionStorage in the useState
   // initializer, but that still flashed the splash on every cached-HTML
@@ -34,9 +36,9 @@ export function AppSplash({ coBrandLabel }: { coBrandLabel?: string | null }) {
 
   if (phase === "hidden") return null;
 
-  const cobrand = !!coBrandLabel;
-  const src = cobrand ? "/fs%20collab.png" : "/LOGO_gainly.png";
-  // Collab logo is roughly twice as wide as the solo Gainly mark; keep
+  const cobrand = !!theme?.enabled;
+  const src = cobrand ? theme.logoUrl : "/LOGO_gainly.png";
+  // Collab logos are roughly twice as wide as the solo Gainly mark; keep
   // the same on-screen height by scaling the width up to compensate.
   const width = cobrand ? 360 : 260;
 

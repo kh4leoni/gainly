@@ -42,7 +42,6 @@ describe("SignupSchema", () => {
       email: "test@example.com",
       password: "password123",
       full_name: "Test User",
-      role: "client",
     };
     expect(SignupSchema.parse(input)).toEqual(input);
   });
@@ -52,7 +51,6 @@ describe("SignupSchema", () => {
       email: "test@example.com",
       password: "short",
       full_name: "Test User",
-      role: "coach",
     };
     expect(() => SignupSchema.parse(input)).toThrow();
   });
@@ -62,7 +60,6 @@ describe("SignupSchema", () => {
       email: "not-an-email",
       password: "password123",
       full_name: "Test User",
-      role: "client",
     };
     expect(() => SignupSchema.parse(input)).toThrow();
   });
@@ -71,7 +68,6 @@ describe("SignupSchema", () => {
     const input = {
       email: "test@example.com",
       password: "password123",
-      role: "client",
     };
     expect(() => SignupSchema.parse(input)).toThrow();
   });
@@ -81,19 +77,18 @@ describe("SignupSchema", () => {
       email: "test@example.com",
       password: "password123",
       full_name: "",
-      role: "client",
     };
     expect(() => SignupSchema.parse(input)).toThrow();
   });
 
-  it("rejects invalid role", () => {
-    const input = {
+  it("strips a client-supplied role — public signup is always client", () => {
+    const parsed = SignupSchema.parse({
       email: "test@example.com",
       password: "password123",
       full_name: "Test User",
-      role: "superuser",
-    };
-    expect(() => SignupSchema.parse(input)).toThrow();
+      role: "coach",
+    });
+    expect("role" in parsed).toBe(false);
   });
 });
 

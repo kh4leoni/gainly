@@ -145,6 +145,45 @@ export type Database = {
           },
         ]
       }
+      client_errors: {
+        Row: {
+          coach_id: string | null
+          id: string
+          message: string
+          occurred_at: string
+          role: string | null
+          source: string
+          stack: string | null
+          url: string | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          coach_id?: string | null
+          id?: string
+          message: string
+          occurred_at?: string
+          role?: string | null
+          source: string
+          stack?: string | null
+          url?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          coach_id?: string | null
+          id?: string
+          message?: string
+          occurred_at?: string
+          role?: string | null
+          source?: string
+          stack?: string | null
+          url?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       client_exercise_notes: {
         Row: {
           client_id: string
@@ -243,6 +282,44 @@ export type Database = {
             columns: ["comp_squat_exercise_id"]
             isOneToOne: false
             referencedRelation: "exercises"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coach_invitations: {
+        Row: {
+          accepted_at: string | null
+          created_at: string
+          email: string
+          id: string
+          invited_by: string | null
+          invited_name: string | null
+          status: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          invited_by?: string | null
+          invited_name?: string | null
+          status?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          invited_by?: string | null
+          invited_name?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coach_invitations_invited_by_fkey"
+            columns: ["invited_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -708,6 +785,8 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          brand_color: string | null
+          co_brand_enabled: boolean
           co_brand_label: string | null
           comp_bench_exercise_id: string | null
           comp_dead_exercise_id: string | null
@@ -716,12 +795,16 @@ export type Database = {
           email: string | null
           full_name: string | null
           id: string
+          logo_path: string | null
           phone: string | null
           push_messages: boolean
           role: string
+          subscription_tier: string
         }
         Insert: {
           avatar_url?: string | null
+          brand_color?: string | null
+          co_brand_enabled?: boolean
           co_brand_label?: string | null
           comp_bench_exercise_id?: string | null
           comp_dead_exercise_id?: string | null
@@ -730,12 +813,16 @@ export type Database = {
           email?: string | null
           full_name?: string | null
           id: string
+          logo_path?: string | null
           phone?: string | null
           push_messages?: boolean
           role: string
+          subscription_tier?: string
         }
         Update: {
           avatar_url?: string | null
+          brand_color?: string | null
+          co_brand_enabled?: boolean
           co_brand_label?: string | null
           comp_bench_exercise_id?: string | null
           comp_dead_exercise_id?: string | null
@@ -744,9 +831,11 @@ export type Database = {
           email?: string | null
           full_name?: string | null
           id?: string
+          logo_path?: string | null
           phone?: string | null
           push_messages?: boolean
           role?: string
+          subscription_tier?: string
         }
         Relationships: [
           {
@@ -1339,6 +1428,21 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_coach_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          full_name: string
+          email: string
+          subscription_tier: string
+          co_brand_enabled: boolean
+          co_brand_label: string
+          active_clients: number
+          pending_invitations: number
+          last_sign_in_at: string
+          created_at: string
+        }[]
+      }
       audit_write: {
         Args: {
           _event: string
@@ -1346,6 +1450,15 @@ export type Database = {
           _metadata?: Json
         }
         Returns: undefined
+      }
+      auth_user_by_email: {
+        Args: {
+          _email: string
+        }
+        Returns: {
+          id: string
+          last_sign_in_at: string
+        }[]
       }
       can_access_meal_plan: {
         Args: {
@@ -1377,6 +1490,12 @@ export type Database = {
           p_duration_s: number
         }
         Returns: string
+      }
+      coach_client_limit: {
+        Args: {
+          _coach: string
+        }
+        Returns: number
       }
       coach_dashboard: {
         Args: {
@@ -1448,6 +1567,10 @@ export type Database = {
         }
         Returns: unknown
       }
+      is_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       is_client_of: {
         Args: {
           _coach: string
@@ -1459,6 +1582,16 @@ export type Database = {
           _client: string
         }
         Returns: boolean
+      }
+      log_client_error: {
+        Args: {
+          _message: string
+          _stack?: string
+          _url?: string
+          _source?: string
+          _user_agent?: string
+        }
+        Returns: undefined
       }
       my_pending_invitations: {
         Args: Record<PropertyKey, never>

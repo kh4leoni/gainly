@@ -30,6 +30,7 @@ const users = [
   { email: "client2@gainly.local",   role: "client", full_name: "Sam Client",   password: "password"     },
   { email: "valmentaja@testi.fi",    role: "coach",  full_name: "Valmentaja",   password: "valmentaja123" },
   { email: "asiakas@testi.fi",       role: "client", full_name: "Asiakas",      password: "asiakas123"   },
+  { email: "admin@gainly.local",     role: "admin",  full_name: "Gainly Admin", password: "password"     },
 ];
 
 async function main() {
@@ -45,6 +46,15 @@ async function main() {
     const user = data?.user ?? (await admin.auth.admin.listUsers()).data.users.find(x => x.email === u.email);
     if (!user) throw new Error(`failed to find ${u.email}`);
     ids[u.email] = user.id;
+    // handle_new_user no longer trusts metadata role (invite-only coaches);
+    // seed roles are forced via service role, which passes protect_profile_role.
+    if (u.role !== "client") {
+      const { error: roleErr } = await admin
+        .from("profiles")
+        .update({ role: u.role })
+        .eq("id", user.id);
+      if (roleErr) throw roleErr;
+    }
     console.log(`OK ${u.email} → ${user.id}`);
   }
 

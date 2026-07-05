@@ -61,7 +61,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="fi" suppressHydrationWarning>
       <head>
         {nonce && (
+          // suppressHydrationWarning: browsers empty the nonce content
+          // attribute after CSP reads it, so hydration always sees "" vs
+          // the server value. Dev-only noise, nothing to patch.
           <script
+            suppressHydrationWarning
             nonce={nonce}
             dangerouslySetInnerHTML={{
               __html: `(function(){var t=localStorage.getItem('theme');if(t==='dark'||t==='light'){document.documentElement.className=t}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){document.documentElement.className='dark'}})()`,

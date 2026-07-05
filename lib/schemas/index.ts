@@ -6,11 +6,12 @@ export type Role = z.infer<typeof RoleSchema>;
 export const IntensityTypeSchema = z.enum(["percent_1rm", "rpe", "kg", "bw"]);
 export type IntensityType = z.infer<typeof IntensityTypeSchema>;
 
+// No role field: public signup is always client. Coaches are created
+// via admin invite (handle_new_user assigns the role server-side).
 export const SignupSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8, "Vähintään 8 merkkiä"),
   full_name: z.string().min(1, "Pakollinen").max(120),
-  role: RoleSchema,
 });
 export type SignupInput = z.infer<typeof SignupSchema>;
 

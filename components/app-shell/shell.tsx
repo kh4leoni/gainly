@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 
 type NavItem = { href: string; icon: ReactNode; label: string; badge?: number; mobilePrimary?: boolean };
 type Me = { id: string; full_name: string | null; email?: string | null } | null;
+export type ShellTheme = { enabled: boolean; label: string | null; accent: string; logoUrl: string };
 
 export function AppShell({
   title,
@@ -26,7 +27,7 @@ export function AppShell({
   rightSlot,
   variant = "coach",
   me,
-  coBrandLabel,
+  theme,
 }: {
   title: string;
   nav: NavItem[];
@@ -34,21 +35,32 @@ export function AppShell({
   rightSlot?: ReactNode;
   variant?: "athlete" | "coach";
   me?: Me;
-  coBrandLabel?: string | null;
+  theme?: ShellTheme | null;
 }) {
-  const logoSrc = coBrandLabel ? "/fs%20collab.png" : "/LOGO_gainly.png";
-  const logoAlt = coBrandLabel ? `Gainly × ${coBrandLabel}` : "Gainly";
+  const logoSrc = theme?.enabled ? theme.logoUrl : "/LOGO_gainly.png";
+  const logoAlt = theme?.enabled && theme.label ? `Gainly × ${theme.label}` : "Gainly";
 
-  // Gainly pink accent is a co-brand feature: apply it only when this coach has
-  // a co-brand label (e.g. "Gainly × Fanni Savela"). Default stays neutral.
-  // Mirrors the client shell so coach-side surfaces (e.g. the program editor)
-  // follow the same rule instead of being pink for everyone.
+  // Co-brand accent is per-coach data (profiles.co_brand_enabled /
+  // brand_color / logo_path via resolveCoachTheme). Default stays neutral.
+  // Mirrors the client shell so coach-side surfaces (e.g. the program
+  // editor) follow the same rule instead of being pink for everyone.
   useEffect(() => {
     const root = document.documentElement;
-    if (coBrandLabel) root.classList.add("gainly-cobrand");
-    else root.classList.remove("gainly-cobrand");
-    return () => { root.classList.remove("gainly-cobrand"); };
-  }, [coBrandLabel]);
+    if (theme?.enabled) {
+      root.classList.add("gainly-cobrand");
+      root.style.setProperty("--brand-accent", theme.accent);
+      root.style.setProperty("--cobrand-logo-url", `url("${theme.logoUrl}")`);
+    } else {
+      root.classList.remove("gainly-cobrand");
+      root.style.removeProperty("--brand-accent");
+      root.style.removeProperty("--cobrand-logo-url");
+    }
+    return () => {
+      root.classList.remove("gainly-cobrand");
+      root.style.removeProperty("--brand-accent");
+      root.style.removeProperty("--cobrand-logo-url");
+    };
+  }, [theme?.enabled, theme?.accent, theme?.logoUrl]);
 
   const pathname = usePathname();
   const { pendingHref, setPendingHref } = usePendingNav();
