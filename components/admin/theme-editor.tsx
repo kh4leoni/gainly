@@ -142,7 +142,11 @@ export function ThemeEditor({
           }}
           className="text-sm"
         />
-        <span className="text-xs text-muted-foreground">PNG, JPEG tai WebP, max 1 MB.</span>
+        <span className="text-xs text-muted-foreground">
+          PNG, JPEG tai WebP, max 1 MB. Läpinäkyvä tausta, rajattu tiukasti ilman
+          tyhjää reunaa. Korkeus vähintään 208 px — neliölogo esim. 512×512,
+          leveä logo esim. 720×208.
+        </span>
       </div>
 
       {status && <p className="text-xs text-muted-foreground">{status}</p>}

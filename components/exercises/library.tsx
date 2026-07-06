@@ -434,11 +434,11 @@ export function ExerciseLibrary() {
                   transition: "transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 180ms ease",
                 }}
               >
-                {/* pink gradient overlay */}
+                {/* accent gradient overlay */}
                 <div
                   className="pointer-events-none absolute inset-0 rounded-xl"
                   style={{
-                    background: "linear-gradient(135deg, rgba(236,72,153,0.13) 0%, rgba(251,207,232,0.07) 100%)",
+                    background: "linear-gradient(135deg, color-mix(in srgb, hsl(var(--primary)) 13%, transparent) 0%, color-mix(in srgb, hsl(var(--primary)) 5%, transparent) 100%)",
                     opacity: isHovered ? 1 : 0,
                     transition: "opacity 280ms cubic-bezier(0.34, 1.56, 0.64, 1)",
                   }}
@@ -668,7 +668,7 @@ function KindPicker({
             type="button"
             onClick={() => onChange(o.kind)}
             className={`flex-1 min-w-[100px] rounded-md border px-3 py-2 text-left text-xs ${
-              sel ? "border-pink-500 bg-pink-500/10" : "border-border bg-background"
+              sel ? "border-primary bg-primary/10" : "border-border bg-background"
             }`}
           >
             <div className="font-semibold text-sm">{o.label}</div>

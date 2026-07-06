@@ -185,7 +185,7 @@ export function MessagesView({ userId, initialThreadId, layout = "client" }: { u
                     padding: "11px 16px",
                     background: active ? "hsl(var(--accent))" : "transparent",
                     border: "none",
-                    borderLeft: active ? "2px solid #FF1D8C" : "2px solid transparent",
+                    borderLeft: active ? "2px solid hsl(var(--primary))" : "2px solid transparent",
                     cursor: "pointer",
                     textAlign: "left",
                     fontFamily: "inherit",
@@ -235,7 +235,7 @@ export function MessagesView({ userId, initialThreadId, layout = "client" }: { u
                       width: 7,
                       height: 7,
                       borderRadius: "50%",
-                      background: "#FF1D8C",
+                      background: "hsl(var(--primary))",
                       flexShrink: 0,
                     }} />
                   )}
@@ -336,7 +336,7 @@ export function MessagesView({ userId, initialThreadId, layout = "client" }: { u
         }}>
           <div style={{
             width: 44, height: 44, borderRadius: "50%",
-            background: "linear-gradient(135deg,var(--c-pink),#9B4DCA)",
+            background: "linear-gradient(135deg,var(--c-pink),color-mix(in srgb, var(--c-pink) 55%, #7c3aed))",
             display: "flex", alignItems: "center", justifyContent: "center",
             fontSize: 14, fontWeight: 800, color: "#fff",
             flexShrink: 0,
@@ -563,7 +563,7 @@ function ChatPane({
                         width: isCoach ? 32 : 28,
                         height: isCoach ? 32 : 28,
                         borderRadius: "50%",
-                        background: isCoach ? otherColor : "linear-gradient(135deg,var(--c-pink),#9B4DCA)",
+                        background: isCoach ? otherColor : "linear-gradient(135deg,var(--c-pink),color-mix(in srgb, var(--c-pink) 55%, #7c3aed))",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
@@ -582,7 +582,7 @@ function ChatPane({
                   <div style={{
                     maxWidth: "75%",
                     background: isOwn
-                      ? (isCoach ? "#FF1D8C" : "var(--c-pink)")
+                      ? (isCoach ? "hsl(var(--primary))" : "var(--c-pink)")
                       : (isCoach ? "hsl(var(--card))" : "var(--c-surface2)"),
                     border: isOwn
                       ? "none"
@@ -595,10 +595,10 @@ function ChatPane({
                     fontSize: 14,
                     lineHeight: 1.4,
                     color: isOwn
-                      ? (isCoach ? "#fff" : "var(--c-pink-fg, #fff)")
+                      ? (isCoach ? "hsl(var(--primary-foreground))" : "var(--c-pink-fg, #fff)")
                       : (isCoach ? "hsl(var(--foreground))" : "var(--c-text)"),
                     boxShadow: isOwn
-                      ? (isCoach ? "0 2px 12px rgba(255,29,140,0.25)" : "0 1px 8px var(--c-pink-glow)")
+                      ? (isCoach ? "0 2px 12px color-mix(in srgb, hsl(var(--primary)) 25%, transparent)" : "0 1px 8px var(--c-pink-glow)")
                       : (isCoach ? "0 1px 3px rgba(0,0,0,0.06)" : "none"),
                     whiteSpace: "pre-wrap",
                     wordBreak: "break-word",
@@ -772,8 +772,8 @@ function Composer({
           overflowY: "auto",
         }}
         onFocus={(e) => {
-          e.target.style.borderColor = isCoach ? "#FF1D8C" : "var(--c-pink)";
-          e.target.style.boxShadow = isCoach ? "0 0 0 3px rgba(255,29,140,0.12)" : "0 0 0 3px color-mix(in srgb, var(--c-pink) 12%, transparent)";
+          e.target.style.borderColor = isCoach ? "hsl(var(--primary))" : "var(--c-pink)";
+          e.target.style.boxShadow = isCoach ? "0 0 0 3px color-mix(in srgb, hsl(var(--primary)) 12%, transparent)" : "0 0 0 3px color-mix(in srgb, var(--c-pink) 12%, transparent)";
         }}
         onBlur={(e) => {
           e.target.style.borderColor = isCoach ? "hsl(var(--border))" : "var(--c-border)";
@@ -789,15 +789,15 @@ function Composer({
           width: 38,
           height: 38,
           borderRadius: "50%",
-          background: trimmed ? (isCoach ? "#FF1D8C" : "var(--c-pink)") : (isCoach ? "hsl(var(--muted))" : "var(--c-surface3)"),
+          background: trimmed ? (isCoach ? "hsl(var(--primary))" : "var(--c-pink)") : (isCoach ? "hsl(var(--muted))" : "var(--c-surface3)"),
           border: "none",
           cursor: trimmed ? "pointer" : "default",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          color: isCoach ? "#fff" : "var(--c-pink-fg, #fff)",
+          color: isCoach ? "hsl(var(--primary-foreground))" : "var(--c-pink-fg, #fff)",
           flexShrink: 0,
-          boxShadow: trimmed ? (isCoach ? "0 2px 10px rgba(255,29,140,0.4)" : "0 2px 10px var(--c-pink-glow)") : "none",
+          boxShadow: trimmed ? (isCoach ? "0 2px 10px color-mix(in srgb, hsl(var(--primary)) 40%, transparent)" : "0 2px 10px var(--c-pink-glow)") : "none",
           transition: "background 0.15s, opacity 0.15s, transform 0.1s",
           opacity: trimmed ? 1 : 0.45,
         }}

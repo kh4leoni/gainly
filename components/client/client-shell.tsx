@@ -11,6 +11,7 @@ import { PushMessagesToggle } from "@/components/settings/push-toggle";
 import { WhatsNewDialog } from "@/components/changelog/whats-new-dialog";
 import { useChangelog } from "@/hooks/use-changelog";
 import { avatarHex, nameInitials } from "@/lib/utils";
+import { setBrandVars, clearBrandVars } from "@/lib/branding";
 
 const ROUTE_TITLE: Record<string, string> = {
   "/client/dashboard": "Koti",
@@ -526,16 +527,16 @@ export function ClientShell({
     const root = document.documentElement;
     if (theme?.enabled) {
       root.classList.add("gainly-cobrand");
-      root.style.setProperty("--brand-accent", theme.accent);
+      setBrandVars(root, theme.accent);
       root.style.setProperty("--cobrand-logo-url", `url("${theme.logoUrl}")`);
     } else {
       root.classList.remove("gainly-cobrand");
-      root.style.removeProperty("--brand-accent");
+      clearBrandVars(root);
       root.style.removeProperty("--cobrand-logo-url");
     }
     return () => {
       root.classList.remove("gainly-cobrand");
-      root.style.removeProperty("--brand-accent");
+      clearBrandVars(root);
       root.style.removeProperty("--cobrand-logo-url");
     };
   }, [theme?.enabled, theme?.accent, theme?.logoUrl]);

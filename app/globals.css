@@ -452,26 +452,29 @@ body:has(.client-app) {
     --foreground: 0 0% 5%;
     --card: 0 0% 98%;
     --card-foreground: 0 0% 5%;
-    --primary: 330 100% 50%;
+    /* Default coach accent = neutral ink (mirrors the client app's
+       rainbow/black register — saturated colour only under co-brand).
+       Week/block identity hues sit in the rainbow band (violet/indigo). */
+    --primary: 0 0% 9%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 330 20% 95%;
+    --secondary: 0 0% 95%;
     --secondary-foreground: 0 0% 5%;
     --muted: 0 0% 96%;
     --muted-foreground: 0 0% 38%;
-    --accent: 330 30% 94%;
-    --accent-foreground: 330 100% 40%;
+    --accent: 0 0% 94%;
+    --accent-foreground: 0 0% 9%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 100%;
     --border: 0 0% 84%;
     --input: 0 0% 84%;
-    --ring: 330 100% 50%;
+    --ring: 0 0% 9%;
     --radius: 0.75rem;
-    --week: 330 40% 88%;
-    --week-foreground: 330 100% 35%;
-    --week-bg: 330 30% 96%;
-    --block: 330 60% 85%;
-    --block-foreground: 330 100% 28%;
-    --block-bg: 330 25% 94%;
+    --week: 262 40% 88%;
+    --week-foreground: 262 100% 35%;
+    --week-bg: 262 30% 96%;
+    --block: 243 60% 85%;
+    --block-foreground: 243 100% 28%;
+    --block-bg: 243 25% 94%;
     /* Coach semantic palette — darker shades for contrast on light bg */
     --coach-ok:     #16a34a;
     --coach-lime:   #65a30d;
@@ -489,25 +492,25 @@ body:has(.client-app) {
     --foreground: 0 0% 95%;
     --card: 0 0% 9%;
     --card-foreground: 0 0% 95%;
-    --primary: 330 100% 58%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 0 0% 95%;
+    --primary-foreground: 0 0% 9%;
     --secondary: 0 0% 13%;
     --secondary-foreground: 0 0% 95%;
     --muted: 0 0% 13%;
     --muted-foreground: 0 0% 64%;
-    --accent: 330 15% 16%;
-    --accent-foreground: 330 100% 72%;
+    --accent: 0 0% 16%;
+    --accent-foreground: 0 0% 95%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 100%;
     --border: 0 0% 20%;
     --input: 0 0% 20%;
-    --ring: 330 100% 58%;
-    --week: 330 35% 60%;
-    --week-foreground: 330 100% 90%;
-    --week-bg: 330 25% 12%;
-    --block: 330 55% 55%;
-    --block-foreground: 330 100% 90%;
-    --block-bg: 330 20% 9%;
+    --ring: 0 0% 95%;
+    --week: 262 35% 60%;
+    --week-foreground: 262 100% 90%;
+    --week-bg: 262 25% 12%;
+    --block: 243 55% 55%;
+    --block-foreground: 243 100% 90%;
+    --block-bg: 243 20% 9%;
     /* Coach semantic palette — brighter shades for dark bg */
     --coach-ok:     #22c55e;
     --coach-lime:   #84cc16;
@@ -518,6 +521,37 @@ body:has(.client-app) {
     --coach-teal:   #2dd4bf;
     --coach-violet: #a78bfa;
     --coach-info:   #38bdf8;
+  }
+
+  /* Co-brand: coach-side shadcn tokens follow the coach accent. Shells
+     write --brand-h/s/l from profiles.brand_color (hexToHsl in
+     lib/branding.ts); fallback = Gainly pink. Tints derive from the hue
+     so week/block/accent families recolour with one DB value. */
+  html.gainly-cobrand {
+    --primary: var(--brand-h, 330) var(--brand-s, 100%) var(--brand-l, 56%);
+    --primary-foreground: 0 0% 100%;
+    --ring: var(--brand-h, 330) var(--brand-s, 100%) var(--brand-l, 56%);
+  }
+  html.gainly-cobrand:not(.dark) {
+    --secondary: var(--brand-h, 330) 20% 95%;
+    --accent: var(--brand-h, 330) 30% 94%;
+    --accent-foreground: var(--brand-h, 330) 100% 40%;
+    --week: var(--brand-h, 330) 40% 88%;
+    --week-foreground: var(--brand-h, 330) 100% 35%;
+    --week-bg: var(--brand-h, 330) 30% 96%;
+    --block: var(--brand-h, 330) 60% 85%;
+    --block-foreground: var(--brand-h, 330) 100% 28%;
+    --block-bg: var(--brand-h, 330) 25% 94%;
+  }
+  html.gainly-cobrand.dark {
+    --accent: var(--brand-h, 330) 15% 16%;
+    --accent-foreground: var(--brand-h, 330) 100% 72%;
+    --week: var(--brand-h, 330) 35% 60%;
+    --week-foreground: var(--brand-h, 330) 100% 90%;
+    --week-bg: var(--brand-h, 330) 25% 12%;
+    --block: var(--brand-h, 330) 55% 55%;
+    --block-foreground: var(--brand-h, 330) 100% 90%;
+    --block-bg: var(--brand-h, 330) 20% 9%;
   }
 
   /* Shimmer skeleton vars — coach (Tailwind light/dark) */

@@ -44,7 +44,7 @@ export function PlansList({ plans }: { plans: PlanListItem[] }) {
             <span
               className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100"
               style={{
-                background: "var(--c-pink-dim)",
+                background: "color-mix(in srgb, hsl(var(--primary)) 8%, transparent)",
                 transition: "opacity 280ms cubic-bezier(0.34,1.56,0.64,1)",
               }}
             />

@@ -14,6 +14,7 @@ import { usePendingNav } from "@/lib/nav-context";
 import { CoachSkeleton } from "./coach-skeleton";
 import { createClient } from "@/lib/supabase/client";
 import { getUnreadCount } from "@/lib/queries/messages";
+import { setBrandVars, clearBrandVars } from "@/lib/branding";
 import { cn } from "@/lib/utils";
 
 type NavItem = { href: string; icon: ReactNode; label: string; badge?: number; mobilePrimary?: boolean };
@@ -48,16 +49,16 @@ export function AppShell({
     const root = document.documentElement;
     if (theme?.enabled) {
       root.classList.add("gainly-cobrand");
-      root.style.setProperty("--brand-accent", theme.accent);
+      setBrandVars(root, theme.accent);
       root.style.setProperty("--cobrand-logo-url", `url("${theme.logoUrl}")`);
     } else {
       root.classList.remove("gainly-cobrand");
-      root.style.removeProperty("--brand-accent");
+      clearBrandVars(root);
       root.style.removeProperty("--cobrand-logo-url");
     }
     return () => {
       root.classList.remove("gainly-cobrand");
-      root.style.removeProperty("--brand-accent");
+      clearBrandVars(root);
       root.style.removeProperty("--cobrand-logo-url");
     };
   }, [theme?.enabled, theme?.accent, theme?.logoUrl]);
@@ -126,7 +127,9 @@ export function AppShell({
         <header className="flex shrink-0 flex-col border-b md:hidden" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 8px)" }}>
           <div className="flex items-center justify-between px-4 pb-2">
             <Link href="/" prefetch>
-              <Image src={logoSrc} alt={logoAlt} width={140} height={44} className="logo-adaptive" style={{ objectFit: "contain" }} />
+              {/* CSS height + width:auto — Tailwind's img{height:auto} otherwise
+                  lets square co-brand logos render full-width and overflow. */}
+              <Image src={logoSrc} alt={logoAlt} width={140} height={44} className="logo-adaptive" style={{ height: 44, width: "auto", objectFit: "contain" }} />
             </Link>
             <div className="flex items-center gap-2">
               {rightSlot}
@@ -147,7 +150,7 @@ export function AppShell({
             <div className="absolute inset-0" style={{ backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", maskImage: "linear-gradient(to top, transparent 80%, black 100%)", WebkitMaskImage: "linear-gradient(to top, transparent 80%, black 100%)" }} />
           </div>
           <Link href="/" prefetch className="pointer-events-auto absolute left-1/2 flex -translate-x-1/2 items-center" style={{ marginTop: 6 }}>
-            <Image src={logoSrc} alt={logoAlt} width={120} height={38} className="logo-adaptive" style={{ objectFit: "contain" }} />
+            <Image src={logoSrc} alt={logoAlt} width={120} height={38} className="logo-adaptive" style={{ height: 38, width: "auto", objectFit: "contain" }} />
           </Link>
           <div className="pointer-events-auto ml-auto flex items-center gap-2">
             {rightSlot}

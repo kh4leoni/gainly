@@ -117,7 +117,7 @@ export function ClientTrainingView({ upcomingWorkouts, pastWorkouts, weekDescrip
           >
             <div className="flex items-center gap-2">
               <h2 className="text-base font-semibold">Tulevat treenit</h2>
-              <span className="rounded-full bg-pink-500/15 px-2 py-0.5 text-xs font-medium text-pink-400">
+              <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs font-medium text-primary">
                 Aktiivinen
               </span>
             </div>
@@ -133,7 +133,7 @@ export function ClientTrainingView({ upcomingWorkouts, pastWorkouts, weekDescrip
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-semibold">Tulevat treenit</h2>
-                <span className="rounded-full bg-pink-500/15 px-2 py-0.5 text-xs font-medium text-pink-400">
+                <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs font-medium text-primary">
                   Aktiivinen
                 </span>
               </div>
@@ -316,7 +316,7 @@ function WorkoutRow({ workout }: { workout: WorkoutEntry }) {
                             {sl.weight ?? 0} kg × {sl.reps ?? 0}
                           </span>
                           {sl.rpe != null && (
-                            <span className="rounded-full bg-pink-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-pink-400">
+                            <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
                               RPE {sl.rpe === 5 ? "<6" : sl.rpe}
                             </span>
                           )}

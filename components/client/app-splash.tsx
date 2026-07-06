@@ -38,20 +38,21 @@ export function AppSplash({ theme }: { theme?: SplashTheme }) {
 
   const cobrand = !!theme?.enabled;
   const src = cobrand ? theme.logoUrl : "/LOGO_gainly.png";
-  // Collab logos are roughly twice as wide as the solo Gainly mark; keep
-  // the same on-screen height by scaling the width up to compensate.
-  const width = cobrand ? 360 : 260;
 
   return (
     <div className={`app-splash app-splash-${phase}`} aria-hidden>
       <div className="app-splash-logo">
+        {/* Fixed CSS height, width follows the logo's own aspect ratio —
+            works for wide lockups and square emblems alike (Tailwind's
+            img{height:auto} would otherwise blow square logos up to 360px). */}
         <Image
           src={src}
           alt=""
-          width={width}
+          width={360}
           height={104}
           priority
           className="logo-adaptive"
+          style={{ height: 104, width: "auto", maxWidth: "80vw", objectFit: "contain" }}
         />
         <span className="app-splash-shine" aria-hidden />
       </div>
