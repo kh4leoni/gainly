@@ -54,11 +54,14 @@ html.light .client-app .logo-adaptive { filter: invert(1); }
 /* ── Client-side app theme — always dark, independent of system theme ───── */
 /* Light mode override — only when user explicitly selects light */
 html.light .client-app {
-  --c-bg: #f5f4f8;
-  --c-bg-rgb: 245, 244, 248;
+  /* Surfaces carry all the separation now that edges are borderless — the ramp
+     steps ~6 L* per level instead of ~3 so a card, a button and the page read
+     as three distinct planes without a single hairline. */
+  --c-bg: #eeecf3;
+  --c-bg-rgb: 238, 236, 243;
   --c-surface: #ffffff;
-  --c-surface2: #f0eef5;
-  --c-surface3: #e8e6ef;
+  --c-surface2: #e6e3ee;
+  --c-surface3: #d7d4e2;
   --c-border: rgba(0,0,0,0.08);
   --c-border-hover: rgba(0,0,0,0.15);
   --c-text: #1a1820;
@@ -72,7 +75,7 @@ html.light .client-app {
   background: var(--c-bg);
   color-scheme: light;
 }
-html.light body:has(.client-app) { background: #f5f4f8; }
+html.light body:has(.client-app) { background: #eeecf3; }
 
 .client-app {
   /* Rainbow-only brand: the ONE accent is the rainbow gradient, carried on
@@ -100,18 +103,20 @@ html.light body:has(.client-app) { background: #f5f4f8; }
   --c-cta-glow: rgba(192, 38, 211, 0.40);
   --c-hero-bg: linear-gradient(135deg, rgba(124,58,237,0.18) 0%, rgba(219,39,119,0.13) 100%);
   --c-hero-border: rgba(192, 38, 211, 0.32);
+  /* Stage stays near-black; the raised surfaces above it step ~6 L* each so
+     card-vs-page and button-vs-card read on their own, without hairlines. */
   --c-bg: #070708;
   --c-bg-rgb: 7, 7, 8;
-  --c-surface: #0f0f12;
-  --c-surface2: #161619;
-  --c-surface3: #1e1e23;
+  --c-surface: #16161b;
+  --c-surface2: #222229;
+  --c-surface3: #303039;
   --c-border: rgba(255,255,255,0.07);
   --c-border-hover: rgba(255,255,255,0.13);
   --c-text: #f0eef5;
   --c-text-muted: rgba(240,238,245,0.48);
   --c-text-subtle: rgba(240,238,245,0.24);
-  --shimmer-base: #1e1e24;
-  --shimmer-shine: #2c2c34;
+  --shimmer-base: #26262e;
+  --shimmer-shine: #3a3a45;
   /* Treat the iOS home-indicator strip as half-usable: nav content sits
      inside it rather than fully above it, so the bar visually hugs the
      bottom edge instead of floating ~34px above on iPhone 14+. Subtract
@@ -144,8 +149,8 @@ html.light body:has(.client-app) { background: #f5f4f8; }
   corner-shape: squircle;
 }
 html.light .client-app {
-  --shimmer-base: #e2e0ea;
-  --shimmer-shine: #f5f4f8;
+  --shimmer-base: #dcd9e6;
+  --shimmer-shine: #f7f6fb;
   --c-pink: #1a1820;
   --c-pink-dim: rgba(26,24,32,0.08);
   --c-pink-glow: rgba(26,24,32,0.22);
@@ -195,9 +200,9 @@ html.light .client-app {
   --c-hero-border: rgba(192, 38, 211, 0.32);
   --c-bg: #070708;
   --c-bg-rgb: 7, 7, 8;
-  --c-surface: #0f0f12;
-  --c-surface2: #161619;
-  --c-surface3: #1e1e23;
+  --c-surface: #16161b;
+  --c-surface2: #222229;
+  --c-surface3: #303039;
   --c-border: rgba(255,255,255,0.07);
   --c-border-hover: rgba(255,255,255,0.13);
   --c-text: #f0eef5;
@@ -219,10 +224,10 @@ html.light .client-app {
   corner-shape: squircle;
 }
 html.light .client-themed {
-  --c-bg: #f5f4f8;
+  --c-bg: #eeecf3;
   --c-surface: #ffffff;
-  --c-surface2: #f0eef5;
-  --c-surface3: #e8e6ef;
+  --c-surface2: #e6e3ee;
+  --c-surface3: #d7d4e2;
   --c-border: rgba(0,0,0,0.08);
   --c-border-hover: rgba(0,0,0,0.15);
   --c-text: #1a1820;
@@ -785,7 +790,11 @@ html.light [role="dialog"].client-themed {
   -webkit-line-clamp: 5;
   line-clamp: 5;
   overflow: hidden;
-  overflow-wrap: anywhere;
+  /* Never split a word ("Penkkipun-nerrus"): wrap at spaces only and let
+     PageTitle step the font size down until the longest word fits. */
+  overflow-wrap: normal;
+  word-break: keep-all;
+  hyphens: none;
 }
 .client-shell-scrolled .page-title-large {
   opacity: 0;
