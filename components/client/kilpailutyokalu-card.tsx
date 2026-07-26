@@ -75,7 +75,7 @@ export function KilpailutyokaluCard({
             const e1rm = bigThreeE1rm[key];
             const atts = e1rm != null ? calcAttempts(e1rm, ATTEMPT_MODES[mode].pcts) : null;
             return (
-              <div key={key} style={{ background: "var(--c-surface, hsl(var(--card)))", border: "1px solid var(--c-border, hsl(var(--border)))", borderRadius: "var(--r-lg)", padding: "14px 16px" }}>
+              <div key={key} style={{ background: "var(--c-surface, hsl(var(--card)))", border: "none", borderRadius: "var(--r-lg)", padding: "14px 16px" }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
                   <div style={{ fontSize: 14, fontWeight: 700 }}>{label}</div>
                   {e1rm != null
@@ -88,7 +88,7 @@ export function KilpailutyokaluCard({
                   style={{
                     width: "100%", marginBottom: atts ? 12 : 0,
                     padding: "8px 10px", borderRadius: "var(--r-md)",
-                    border: "1px solid var(--c-border, hsl(var(--border)))",
+                    border: "none",
                     background: "var(--c-surface2, hsl(var(--muted)))",
                     color: "var(--c-text, hsl(var(--foreground)))",
                     fontSize: 13, fontFamily: "inherit", cursor: "pointer",
@@ -103,8 +103,8 @@ export function KilpailutyokaluCard({
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
                     {atts.map((kg, i) => (
                       <div key={i} style={{
-                        background: i === 2 ? "var(--c-pink-dim, color-mix(in srgb, var(--c-pink) 12%, transparent))" : "var(--c-surface2, hsl(var(--muted)))",
-                        border: i === 2 ? "1px solid color-mix(in srgb, var(--c-pink) 25%, transparent)" : "1px solid transparent",
+                        background: i === 2 ? "color-mix(in srgb, var(--c-pink) 18%, transparent)" : "var(--c-surface2, hsl(var(--muted)))",
+                        border: "none",
                         borderRadius: "var(--r-md)", padding: "10px 8px", textAlign: "center",
                       }}>
                         <div style={{ fontSize: 10, fontWeight: 700, color: i === 2 ? "var(--c-pink)" : "var(--c-text-muted, hsl(var(--muted-foreground)))", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: 4 }}>
@@ -128,7 +128,7 @@ export function KilpailutyokaluCard({
             });
             const total = thirds.every(v => v != null) ? thirds.reduce((s, v) => s! + v!, 0) : null;
             return total != null ? (
-              <div style={{ background: "var(--c-surface, hsl(var(--card)))", border: "1px solid var(--c-border, hsl(var(--border)))", borderRadius: "var(--r-lg)", padding: "14px 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <div style={{ background: "var(--c-surface, hsl(var(--card)))", border: "none", borderRadius: "var(--r-lg)", padding: "14px 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                 <div style={{ fontSize: 14, fontWeight: 700 }}>Yhteistulos (kilpailu)</div>
                 <div style={{ fontSize: 22, fontWeight: 800, color: "var(--c-pink)" }}>{total} kg</div>
               </div>

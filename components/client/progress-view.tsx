@@ -37,6 +37,15 @@ const TAB_LABEL: Record<Tab, string> = {
   "voimanosto": "Voimanosto",
 };
 
+// e1RM chart window. "Kaikki" is a plain large day count — the RPC takes days,
+// not a nullable range, so 100 years stands in for "no lower bound".
+const ONE_RM_RANGES = [
+  { label: "3 kk", days: 90 },
+  { label: "6 kk", days: 180 },
+  { label: "12 kk", days: 365 },
+  { label: "Kaikki", days: 36500 },
+] as const;
+
 function formatW(w: number | null) {
   if (w === null) return "—";
   return w % 1 === 0 ? `${w}` : `${w.toFixed(1)}`;
@@ -70,6 +79,7 @@ export function ProgressView({
   }
   const [tab, setTab] = useState<Tab>("ennätykset");
   const [selId, setSelId] = useState(exercises[0]?.id ?? "");
+  const [rangeDays, setRangeDays] = useState<number>(ONE_RM_RANGES[1]!.days);
   const [query, setQuery] = useState("");
   const [online, setOnline] = useState(true);
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -99,8 +109,8 @@ export function ProgressView({
   });
 
   const oneRmCurve = useQuery({
-    queryKey: ["one-rm-curve", clientId, selId],
-    queryFn: () => getOneRmCurve(supabase, clientId, selId),
+    queryKey: ["one-rm-curve", clientId, selId, rangeDays],
+    queryFn: () => getOneRmCurve(supabase, clientId, selId, rangeDays),
     staleTime: 60_000,
     enabled: online && !!selId,
   });
@@ -259,7 +269,7 @@ export function ProgressView({
                       padding: "10px 36px 10px 14px",
                       borderRadius: "var(--r-md)",
                       background: "var(--c-surface)",
-                      border: "1px solid var(--c-border)",
+                      border: "none",
                       color: "var(--c-text)",
                       fontSize: 14,
                       fontFamily: "inherit",
@@ -289,12 +299,48 @@ export function ProgressView({
                         </div>
                       )}
                     </div>
-                    {(oneRmCurve.data?.length ?? 0) >= 2 && (
-                      <div style={{ marginBottom: 16 }}>
-                        <Eyebrow style={{ marginBottom: 6 }}>Arvioitu 1RM · kehitys</Eyebrow>
-                        <OneRmTrend data={oneRmCurve.data ?? []} />
+                    <div style={{ marginBottom: 16 }}>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 8 }}>
+                        <Eyebrow>Arvioitu 1RM · kehitys</Eyebrow>
+                        {/* Range chips stay mounted even when the window holds too
+                            few points, so the user can always widen it again. */}
+                        <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
+                          {ONE_RM_RANGES.map((r) => {
+                            const active = rangeDays === r.days;
+                            return (
+                              <button
+                                key={r.days}
+                                type="button"
+                                onClick={() => setRangeDays(r.days)}
+                                aria-pressed={active}
+                                style={{
+                                  padding: "4px 9px",
+                                  borderRadius: "var(--r-pill)",
+                                  border: "none",
+                                  background: active ? "color-mix(in srgb, var(--c-pink) 20%, transparent)" : "var(--c-surface2)",
+                                  color: active ? "var(--c-pink)" : "var(--c-text-muted)",
+                                  fontSize: 11,
+                                  fontWeight: 700,
+                                  fontFamily: "inherit",
+                                  cursor: "pointer",
+                                  whiteSpace: "nowrap",
+                                  transition: "background 150ms ease, color 150ms ease",
+                                }}
+                              >
+                                {r.label}
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
-                    )}
+                      {(oneRmCurve.data?.length ?? 0) >= 2 ? (
+                        <OneRmTrend data={oneRmCurve.data ?? []} />
+                      ) : (
+                        <div style={{ fontSize: 12, color: "var(--c-text-subtle)", padding: "18px 0" }}>
+                          Ei riittävästi merkintöjä tällä aikavälillä.
+                        </div>
+                      )}
+                    </div>
                     <div style={{ display: "grid", gridTemplateColumns: "40px 1fr 1fr", gap: 8, fontSize: 11, color: "var(--c-text-subtle)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.6px", padding: "0 4px 6px", borderBottom: "1px solid var(--c-border)" }}>
                       <span>Reps</span><span>Ennätys</span><span>Arvio @RPE 10</span>
                     </div>
@@ -345,8 +391,7 @@ export function ProgressView({
                         ...surfaceCardStyle({ padding: "14px 16px" }),
                         display: "flex", alignItems: "center", justifyContent: "space-between",
                         ...(selId === exId && {
-                          background: "var(--c-pink-dim)",
-                          border: "1px solid color-mix(in srgb, var(--c-pink) 30%, transparent)",
+                          background: "color-mix(in srgb, var(--c-pink) 18%, transparent)",
                         }),
                         cursor: "pointer", transition: "all 0.15s",
                         fontFamily: "inherit", color: "var(--c-text)", textAlign: "left",

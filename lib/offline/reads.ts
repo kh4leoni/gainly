@@ -72,6 +72,22 @@ export function useLocalWorkoutLog(scheduledWorkoutId: string | null | undefined
   }, [scheduledWorkoutId]);
 }
 
+// True as soon as one set has been logged locally for this scheduled workout.
+// Lets the schedule show "started" before the rows have reached the server.
+export function useLocalHasSets(scheduledWorkoutId: string | null | undefined): boolean {
+  return useLiveQuery(async () => {
+    if (!scheduledWorkoutId) return false;
+    const db = getDB();
+    const wl = await db.workout_logs.where("scheduled_workout_id").equals(scheduledWorkoutId).first();
+    if (!wl) return false;
+    const live = await db.set_logs
+      .where("workout_log_id").equals(wl.id)
+      .filter((s) => s.deleted !== 1)
+      .count();
+    return live > 0;
+  }, [scheduledWorkoutId]) ?? false;
+}
+
 export function useUnsyncedForWorkout(scheduledWorkoutId: string | null | undefined): boolean {
   return useLiveQuery(async () => {
     if (!scheduledWorkoutId) return false;

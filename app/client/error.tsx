@@ -100,7 +100,7 @@ export default function ClientError({
             borderRadius: "var(--r-md)",
             background: "var(--c-surface2)",
             color: "var(--c-text)",
-            border: "1px solid var(--c-border)",
+            border: "none",
             fontSize: 13,
             fontWeight: 600,
             textDecoration: "none",

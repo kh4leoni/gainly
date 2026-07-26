@@ -355,8 +355,8 @@ export function WorkoutLogger({ scheduledWorkoutId }: { scheduledWorkoutId: stri
             onClick={() => setShowCelebration(false)}
             style={{
               width: "100%", marginTop: 12, padding: "13px",
-              borderRadius: "var(--r-lg)", border: "1px solid var(--c-border)",
-              background: "transparent",
+              borderRadius: "var(--r-lg)", border: "none",
+              background: "var(--c-surface2)",
               color: "var(--c-text-muted)", fontSize: 14, fontWeight: 600,
               cursor: "pointer", fontFamily: "inherit",
             }}
@@ -389,8 +389,8 @@ export function WorkoutLogger({ scheduledWorkoutId }: { scheduledWorkoutId: stri
 
       {isCompleted && (
         <div style={{
-          background: "color-mix(in srgb, var(--c-success) 10%, transparent)",
-          border: "1px solid color-mix(in srgb, var(--c-success) 35%, transparent)",
+          background: "color-mix(in srgb, var(--c-success) 14%, transparent)",
+          border: "none",
           borderRadius: "var(--r-lg)",
           padding: "12px 16px",
           marginBottom: 14,
@@ -441,7 +441,7 @@ export function WorkoutLogger({ scheduledWorkoutId }: { scheduledWorkoutId: stri
           style={{
             width: "100%", resize: "none",
             background: "var(--c-surface)",
-            border: "1px solid var(--c-border)", borderRadius: "var(--r-lg)",
+            border: "none", borderRadius: "var(--r-lg)",
             padding: "12px 14px", fontSize: 14, color: "var(--c-text)",
             fontFamily: "inherit", outline: "none", boxSizing: "border-box",
           }}
@@ -478,7 +478,7 @@ export function WorkoutLogger({ scheduledWorkoutId }: { scheduledWorkoutId: stri
             style={{
               marginTop: 20, width: "100%", padding: "15px", borderRadius: "var(--r-lg)",
               background: allSetsConfirmed ? "var(--c-green)" : "var(--c-surface2)",
-              border: allSetsConfirmed ? "none" : "1px solid var(--c-border)",
+              border: "none",
               color: allSetsConfirmed ? "#fff" : "var(--c-text-muted)",
               fontSize: 15, fontWeight: 700,
               cursor: complete.isPending || !allSetsConfirmed ? "not-allowed" : "pointer",
@@ -869,8 +869,8 @@ function LiftingExerciseBlock({ programExercise, workoutLogId, clientId }: { pro
 
   return (
     <div style={{
-      background: "var(--c-surface)",
-      border: `1px solid ${allDone ? "color-mix(in srgb, var(--c-success) 25%, transparent)" : "var(--c-border)"}`,
+      background: allDone ? "color-mix(in srgb, var(--c-success) 7%, var(--c-surface))" : "var(--c-surface)",
+      border: "none",
       borderRadius: "var(--r-xl)",
       overflow: "hidden",
     }}>
@@ -879,13 +879,13 @@ function LiftingExerciseBlock({ programExercise, workoutLogId, clientId }: { pro
         {/* Progress circle */}
         <div style={{
           width: 36, height: 36, borderRadius: "50%", flexShrink: 0,
-          border: `2px solid ${allDone ? "var(--c-success)" : "var(--c-border)"}`,
+          border: "none",
           display: "flex", alignItems: "center", justifyContent: "center",
-          background: allDone ? "color-mix(in srgb, var(--c-success) 12%, transparent)" : "var(--c-surface2)",
+          background: allDone ? "var(--c-success)" : "var(--c-surface2)",
           transition: "all 0.2s",
         }}>
           {allDone
-            ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--c-success)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
             : <span style={{ fontSize: 11, fontWeight: 700, color: "var(--c-text-muted)" }}>{confirmedCount}/{targetSets}</span>
           }
         </div>
@@ -901,8 +901,8 @@ function LiftingExerciseBlock({ programExercise, workoutLogId, clientId }: { pro
           {programExercise.notes && (
             <div style={{
               marginTop: 6,
-              background: "color-mix(in srgb, var(--c-pink) 8%, transparent)",
-              border: "1px solid color-mix(in srgb, var(--c-pink) 25%, transparent)",
+              background: "color-mix(in srgb, var(--c-pink) 12%, transparent)",
+              border: "none",
               borderRadius: "var(--r-md)",
               padding: "8px 10px",
               fontSize: 13, lineHeight: 1.45, color: "var(--c-text)",
@@ -928,7 +928,7 @@ function LiftingExerciseBlock({ programExercise, workoutLogId, clientId }: { pro
                     type="button"
                     title="Katso harjoitteen kuvaus"
                     style={{
-                      flexShrink: 0, width: 30, height: 30, borderRadius: "50%", border: "1px solid var(--c-border)",
+                      flexShrink: 0, width: 30, height: 30, borderRadius: "50%", border: "none",
                       background: "var(--c-surface2)",
                       color: "var(--c-text-muted)",
                       display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer",
@@ -964,7 +964,7 @@ function LiftingExerciseBlock({ programExercise, workoutLogId, clientId }: { pro
                       title="Laske levyt"
                       style={{
                         flexShrink: 0, height: 30, padding: "0 10px",
-                        borderRadius: "var(--r-lg)", border: "1px solid var(--c-border)",
+                        borderRadius: "var(--r-lg)", border: "none",
                         background: "var(--c-surface2)",
                         color: "var(--c-text-muted)",
                         display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5,
@@ -995,7 +995,7 @@ function LiftingExerciseBlock({ programExercise, workoutLogId, clientId }: { pro
                     title="Liikkeen historia"
                     style={{
                       flexShrink: 0, height: 30, padding: "0 10px",
-                      borderRadius: "var(--r-lg)", border: "1px solid var(--c-border)",
+                      borderRadius: "var(--r-lg)", border: "none",
                       background: "var(--c-surface2)",
                       color: "var(--c-text-muted)",
                       display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5,
@@ -1018,8 +1018,8 @@ function LiftingExerciseBlock({ programExercise, workoutLogId, clientId }: { pro
               onClick={() => { setNoteOpen((o) => !o); }}
               title="Lisää muistiinpano"
               style={{
-                flexShrink: 0, width: 24, height: 24, borderRadius: "50%", border: "1px solid var(--c-border)",
-                background: noteOpen ? "color-mix(in srgb, var(--c-pink) 10%, transparent)" : "var(--c-surface2)",
+                flexShrink: 0, width: 24, height: 24, borderRadius: "50%", border: "none",
+                background: noteOpen ? "color-mix(in srgb, var(--c-pink) 16%, transparent)" : "var(--c-surface2)",
                 color: noteOpen ? "var(--c-pink)" : "var(--c-text-muted)",
                 display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer",
                 transition: "all 0.15s",
@@ -1102,7 +1102,7 @@ function LiftingExerciseBlock({ programExercise, workoutLogId, clientId }: { pro
             rows={2}
             style={{
               width: "100%", resize: "none", background: "var(--c-surface2)",
-              border: "1px solid var(--c-border)", borderRadius: "var(--r-md)",
+              border: "none", borderRadius: "var(--r-md)",
               padding: "8px 10px", fontSize: 13, color: "var(--c-text)",
               fontFamily: "inherit", outline: "none", boxSizing: "border-box",
             }}
@@ -1170,7 +1170,7 @@ function StepperCell({
           width: "clamp(24px, 6.5vw, 30px)", height: "clamp(24px, 6.5vw, 30px)",
           borderRadius: "50%", flexShrink: 0,
           background: (!active || disabled) ? "transparent" : "var(--c-surface3)",
-          border: `1px solid ${(!active || disabled) ? "transparent" : "var(--c-border)"}`,
+          border: "none",
           cursor: (!active || disabled) ? "default" : "pointer",
           display: "flex", alignItems: "center", justifyContent: "center",
           padding: 0,
@@ -1191,7 +1191,7 @@ function StepperCell({
     fontSize: "clamp(14px, 3.8vw, 16px)", fontWeight: 700,
     color: display === "–" ? "var(--c-text-subtle)" : "var(--c-text)",
     background: disabled ? "transparent" : "var(--c-surface2)",
-    border: `1px solid ${disabled ? "transparent" : "var(--c-border)"}`,
+    border: "none",
     borderRadius: "var(--r-sm)", padding: "9px 0",
     minWidth: 0, outline: "none",
     fontFamily: "inherit",
@@ -1215,14 +1215,16 @@ function StepperCell({
           disabled={disabled}
           placeholder="–"
           style={{ ...centerStyle, width: "100%", minWidth: 0 }}
+          // Borderless by design, so focus is signalled by a filled tint instead
+          // of an outline — same affordance, no edge line.
           onFocus={(e) => {
-            if (!disabled) e.currentTarget.style.borderColor = "var(--c-pink)";
+            if (!disabled) e.currentTarget.style.background = "color-mix(in srgb, var(--c-pink) 18%, var(--c-surface2))";
             caretToEnd(e.currentTarget);
           }}
           // Also on click/tap: covers tapping an already-focused field, where
           // focus doesn't refire but iOS still re-places the caret at the touch.
           onClick={(e) => caretToEnd(e.currentTarget)}
-          onBlur={(e) => { e.target.style.borderColor = disabled ? "transparent" : "var(--c-border)"; }}
+          onBlur={(e) => { e.target.style.background = disabled ? "transparent" : "var(--c-surface2)"; }}
         />
       ) : (
         // Static value (e.g. RPE "6.5"): never clip. Real iOS Safari renders
@@ -1325,8 +1327,10 @@ function SetTableRow({
           style={{
             width: "clamp(40px, 11vw, 48px)", height: "clamp(40px, 11vw, 48px)",
             borderRadius: "50%", padding: 0, flexShrink: 0,
-            background: row.confirmed ? "color-mix(in srgb, var(--c-success) 15%, transparent)" : "var(--c-surface3)",
-            border: `1.5px solid ${row.confirmed && !row.synced ? "color-mix(in srgb, var(--c-warning) 40%, transparent)" : row.confirmed ? "color-mix(in srgb, var(--c-success) 40%, transparent)" : "var(--c-border)"}`,
+            background: row.confirmed && !row.synced
+              ? "color-mix(in srgb, var(--c-warning) 22%, transparent)"
+              : row.confirmed ? "color-mix(in srgb, var(--c-success) 22%, transparent)" : "var(--c-surface3)",
+            border: "none",
             cursor: "pointer",
             display: "flex", alignItems: "center", justifyContent: "center",
             transition: "all 0.2s",
@@ -1404,19 +1408,19 @@ function FreeExerciseBlock({ programExercise, workoutLogId }: { programExercise:
 
   return (
     <div style={{
-      background: "var(--c-surface)",
-      border: `1px solid ${done ? "color-mix(in srgb, var(--c-success) 25%, transparent)" : "var(--c-border)"}`,
+      background: done ? "color-mix(in srgb, var(--c-success) 7%, var(--c-surface))" : "var(--c-surface)",
+      border: "none",
       borderRadius: "var(--r-xl)", overflow: "hidden", padding: "14px 16px",
     }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: description ? 10 : 0 }}>
         <div style={{
           width: 36, height: 36, borderRadius: "50%", flexShrink: 0,
-          border: `2px solid ${done ? "var(--c-success)" : "var(--c-border)"}`,
-          background: done ? "color-mix(in srgb, var(--c-success) 12%, transparent)" : "var(--c-surface2)",
+          border: "none",
+          background: done ? "var(--c-success)" : "var(--c-surface2)",
           display: "flex", alignItems: "center", justifyContent: "center",
         }}>
           {done ? (
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--c-success)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="20 6 9 17 4 12"/>
             </svg>
           ) : (
@@ -1442,7 +1446,7 @@ function FreeExerciseBlock({ programExercise, workoutLogId }: { programExercise:
 
       {description && (
         <div style={{
-          background: "var(--c-surface2)", border: "1px solid var(--c-border)",
+          background: "var(--c-surface2)", border: "none",
           borderRadius: "var(--r-md)", padding: "10px 12px", marginBottom: 12,
           fontSize: 13, color: "var(--c-text)", lineHeight: 1.55, whiteSpace: "pre-wrap",
         }}>
@@ -1456,8 +1460,8 @@ function FreeExerciseBlock({ programExercise, workoutLogId }: { programExercise:
         style={{
           width: "100%", padding: "12px",
           borderRadius: "var(--r-md)",
-          background: done ? "color-mix(in srgb, var(--c-success) 10%, transparent)" : "var(--c-surface2)",
-          border: `1px solid ${done ? "color-mix(in srgb, var(--c-success) 40%, transparent)" : "var(--c-border)"}`,
+          background: done ? "color-mix(in srgb, var(--c-success) 16%, transparent)" : "var(--c-surface2)",
+          border: "none",
           color: done ? "var(--c-green)" : "var(--c-text)",
           fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
           display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
@@ -1616,19 +1620,19 @@ function CardioExerciseBlock({ programExercise, workoutLogId }: { programExercis
 
   return (
     <div style={{
-      background: "var(--c-surface)",
-      border: `1px solid ${allDone ? "color-mix(in srgb, var(--c-success) 25%, transparent)" : "var(--c-border)"}`,
+      background: allDone ? "color-mix(in srgb, var(--c-success) 7%, var(--c-surface))" : "var(--c-surface)",
+      border: "none",
       borderRadius: "var(--r-xl)", overflow: "hidden",
     }}>
       <div style={{ padding: "14px 16px 12px", display: "flex", alignItems: "center", gap: 12 }}>
         <div style={{
           width: 36, height: 36, borderRadius: "50%", flexShrink: 0,
-          border: `2px solid ${allDone ? "var(--c-success)" : "var(--c-border)"}`,
-          background: allDone ? "color-mix(in srgb, var(--c-success) 12%, transparent)" : "var(--c-surface2)",
+          border: "none",
+          background: allDone ? "var(--c-success)" : "var(--c-surface2)",
           display: "flex", alignItems: "center", justifyContent: "center",
         }}>
           {allDone
-            ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--c-success)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
             : <span style={{ fontSize: 11, fontWeight: 700, color: "var(--c-text-muted)" }}>{confirmedCount}/{targetSets}</span>
           }
         </div>
@@ -1714,8 +1718,8 @@ function CardioExerciseBlock({ programExercise, workoutLogId }: { programExercis
                   style={{
                     width: "clamp(34px,9vw,40px)", height: "clamp(34px,9vw,40px)",
                     borderRadius: "50%", padding: 0, flexShrink: 0,
-                    background: row.confirmed ? "color-mix(in srgb, var(--c-success) 15%, transparent)" : "var(--c-surface2)",
-                    border: `1px solid ${row.confirmed ? "color-mix(in srgb, var(--c-success) 40%, transparent)" : "var(--c-border)"}`,
+                    background: row.confirmed ? "color-mix(in srgb, var(--c-success) 22%, transparent)" : "var(--c-surface2)",
+                    border: "none",
                     cursor: "pointer",
                     display: "flex", alignItems: "center", justifyContent: "center",
                   }}
@@ -1742,7 +1746,7 @@ function cardioInputStyle(confirmed: boolean): React.CSSProperties {
     fontSize: "clamp(11px,3.2vw,13px)", fontWeight: 700,
     color: "var(--c-text)",
     background: confirmed ? "transparent" : "var(--c-surface2)",
-    border: `1px solid ${confirmed ? "transparent" : "var(--c-border)"}`,
+    border: "none",
     borderRadius: "var(--r-sm)", padding: "8px 4px",
     outline: "none", fontFamily: "inherit",
   };

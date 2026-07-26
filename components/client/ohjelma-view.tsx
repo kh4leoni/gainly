@@ -8,6 +8,7 @@ import { getClientSchedule, type ScheduleDay } from "@/lib/queries/workouts";
 import { ExerciseInfoDialog } from "@/components/client/exercise-info-dialog";
 import { stripCopySuffix } from "@/lib/utils";
 import { StatusPill } from "@/components/ui/status";
+import { useLocalHasSets } from "@/lib/offline/reads";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ClipboardText } from "@phosphor-icons/react";
 import { Eyebrow, Subtitle, Caption } from "@/components/ui/typography";
@@ -111,10 +112,8 @@ function WeekChips({
               flexShrink: 0,
               padding: "8px 14px",
               borderRadius: "var(--r-pill)",
-              border: `1px solid ${selected
-                ? "color-mix(in srgb, var(--c-pink) 35%, transparent)"
-                : "var(--c-border)"}`,
-              background: selected ? "var(--c-pink-dim)" : "var(--c-surface)",
+              border: "none",
+              background: selected ? "color-mix(in srgb, var(--c-pink) 20%, transparent)" : "var(--c-surface)",
               color: selected ? "var(--c-pink)" : "var(--c-text-muted)",
               fontFamily: "inherit",
               fontSize: 12,
@@ -124,7 +123,7 @@ function WeekChips({
               display: "inline-flex",
               alignItems: "center",
               gap: 6,
-              transition: "background var(--d-fast) var(--ease-ios), color var(--d-fast) var(--ease-ios), border-color var(--d-fast) var(--ease-ios)",
+              transition: "background var(--d-fast) var(--ease-ios), color var(--d-fast) var(--ease-ios)",
             }}
           >
             Vk {w.weekNumber}
@@ -151,6 +150,10 @@ function WeekChips({
 function DayRow({ day }: { day: ScheduleDay }) {
   const router = useRouter();
   const done = day.status === "completed";
+  // Started = at least one set logged, server-side or still only in Dexie.
+  const localHasSets = useLocalHasSets(day.id);
+  const serverHasSets = (day.workout_logs ?? []).some((wl) => (wl.set_logs ?? []).length > 0);
+  const started = !done && (serverHasSets || localHasSets);
   const exNames = (day.program_days?.program_exercises ?? [])
     .slice()
     .sort((a, b) => a.order_idx - b.order_idx)
@@ -185,7 +188,7 @@ function DayRow({ day }: { day: ScheduleDay }) {
           </div>
         )}
       </div>
-      <StatusPill kind={done ? "done" : "pending"} compact />
+      <StatusPill kind={done ? "done" : started ? "progress" : "pending"} compact />
       {infoExercises.length > 0 && (
         <div onClick={(e) => e.stopPropagation()}>
           <ExerciseInfoDialog
@@ -197,7 +200,7 @@ function DayRow({ day }: { day: ScheduleDay }) {
                 title="Katso harjoitteiden kuvaukset"
                 style={{
                   width: 30, height: 30, borderRadius: "50%",
-                  border: "1px solid var(--c-border)",
+                  border: "none",
                   background: "var(--c-surface2)",
                   color: "var(--c-text-muted)",
                   display: "flex", alignItems: "center", justifyContent: "center",
@@ -330,9 +333,9 @@ export function OhjelmaView({ clientId }: { clientId: string }) {
             style={{
               fontSize: 11, fontWeight: 600,
               padding: "6px 14px", borderRadius: "var(--r-pill)",
-              background: "var(--c-pink-dim)",
+              background: "color-mix(in srgb, var(--c-pink) 18%, transparent)",
               color: "var(--c-pink)",
-              border: "1px solid color-mix(in srgb, var(--c-pink) 25%, transparent)",
+              border: "none",
               cursor: "pointer",
             }}
           >

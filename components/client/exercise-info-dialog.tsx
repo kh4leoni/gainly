@@ -33,12 +33,11 @@ function ExerciseAccordion({ ex, expanded, onToggle }: { ex: ExerciseInfo; expan
   return (
     <div style={{
       borderRadius: "var(--r-md)",
-      border: "1px solid var(--c-border-hover)",
-      borderLeft: expanded ? "3px solid var(--c-pink)" : "3px solid var(--c-border)",
+      border: "none",
       overflow: "hidden",
       background: "var(--c-surface2)",
       boxShadow: expanded ? "0 4px 20px color-mix(in srgb, var(--c-pink) 7%, transparent)" : "0 2px 8px rgba(0,0,0,0.18)",
-      transition: "box-shadow 0.2s, border-left-color 0.2s",
+      transition: "box-shadow 0.2s",
     }}>
       <button
         type="button"
@@ -126,7 +125,7 @@ export function ExerciseInfoDialog({ exercises, title, trigger }: ExerciseInfoDi
         className="client-themed max-h-[85vh] flex flex-col overflow-hidden"
         style={{
           background: "var(--c-surface)",
-          border: "1px solid var(--c-border)",
+          border: "none",
         } as React.CSSProperties}
       >
         <div ref={handleRef} className="ios-drag-handle" aria-hidden>

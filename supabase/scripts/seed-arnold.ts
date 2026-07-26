@@ -22,8 +22,8 @@ const EX_TEMPLATES: ExTemplate[] = [
   { name: "Takakyykky",         baseW: 100, reps: 8,  rpe: 8 },
   { name: "Penkkipunnerrus",    baseW: 70,  reps: 8,  rpe: 8 },
   { name: "Leuanveto",          baseW: 0,   reps: 8,  rpe: 8 },
-  { name: "Pystypunnerrus",     baseW: 45,  reps: 8,  rpe: 8 },
-  { name: "Tangolla hauiskääntö", baseW: 30, reps: 10, rpe: 8 },
+  { name: "Pystypunnerrus tangolla", baseW: 45, reps: 8,  rpe: 8 },
+  { name: "Hauiskääntö tangolla",    baseW: 30, reps: 10, rpe: 8 },
   { name: "Vatsarutistus",      baseW: 0,   reps: 15, rpe: 7 },
 ];
 

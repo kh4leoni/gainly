@@ -4,6 +4,9 @@ export type TodayWorkout = {
   id: string;
   status: string;
   completed_at: string | null;
+  /** Present only where the query asks for it (getNextWorkout) — ids only,
+      just enough to tell "not started" from "in progress". */
+  workout_logs?: Array<{ id: string; set_logs: Array<{ id: string }> }>;
   program_days: {
     id: string;
     day_number: number;
@@ -71,7 +74,8 @@ export async function getNextWorkout(supabase: DB, clientId: string): Promise<To
           exercise_id,
           exercises ( id, name, video_path, instructions, kind, tracks_weight, tracks_reps, tracks_distance, tracks_duration, tracks_hr )
         )
-      )
+      ),
+      workout_logs ( id, set_logs ( id ) )
     `)
     .eq("client_id", clientId)
     .neq("status", "completed");
@@ -196,6 +200,8 @@ export type ScheduleDay = {
     } | null;
     program_exercises: Array<{ order_idx: number; exercises: { name: string; instructions: string | null; video_path: string | null } | null }>;
   } | null;
+  /** Only used to tell "not started" from "in progress" — ids, no payload. */
+  workout_logs: Array<{ id: string; set_logs: Array<{ id: string }> }>;
 };
 
 export async function getClientSchedule(supabase: DB, clientId: string): Promise<ScheduleDay[]> {
@@ -210,7 +216,8 @@ export async function getClientSchedule(supabase: DB, clientId: string): Promise
           program_blocks(id, block_number, name)
         ),
         program_exercises(order_idx, exercises(name, instructions, video_path))
-      )
+      ),
+      workout_logs(id, set_logs(id))
     `)
     .eq("client_id", clientId)
     .order("day_number", { referencedTable: "program_days" });

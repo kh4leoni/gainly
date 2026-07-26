@@ -5,8 +5,11 @@ import * as React from "react";
  *
  * The client UI is built on the `--c-*` token system (not the shadcn/Tailwind
  * `bg-card` tokens used by `components/ui/card.tsx`). The same recipe —
- * surface background + hairline border + rounded corner + padding — was
- * copy-pasted across ~15 inline style objects. This centralises it.
+ * surface background + rounded corner + padding — was copy-pasted across ~15
+ * inline style objects. This centralises it.
+ *
+ * Cards are borderless by design: a surface is one flat fill, separated from
+ * the page by its background alone. Never add an outline here.
  *
  * Two entry points:
  *  - `surfaceCardStyle()` — a CSSProperties helper for elements that must keep
@@ -33,7 +36,7 @@ export function surfaceCardStyle(opts?: {
 }): React.CSSProperties {
   return {
     background: "var(--c-surface)",
-    border: "1px solid var(--c-border)",
+    border: "none",
     borderRadius: RADIUS[opts?.radius ?? "lg"],
     padding: opts?.padding ?? 16,
   };

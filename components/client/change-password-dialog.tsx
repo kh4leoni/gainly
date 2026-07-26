@@ -65,7 +65,7 @@ export function ChangePasswordDialog({
         onOpenChange(o);
       }}
     >
-      <DialogContent className="max-w-sm">
+      <DialogContent className="max-w-sm border-0">
         <DialogHeader>
           <DialogTitle>Vaihda salasana</DialogTitle>
           <DialogDescription>

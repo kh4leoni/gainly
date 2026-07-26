@@ -17,7 +17,7 @@ function HistoryRow({ group }: { group: ExerciseHistoryGroup }) {
   return (
     <div style={{
       borderRadius: "var(--r-md)",
-      border: "1px solid var(--c-border)",
+      border: "none",
       background: "var(--c-surface2)",
       padding: "12px 14px",
       display: "flex", flexDirection: "column", gap: 8,
@@ -112,7 +112,7 @@ export function ExerciseHistoryDialog({
         className="client-themed max-h-[85vh] flex flex-col overflow-hidden"
         style={{
           background: "var(--c-surface)",
-          border: "1px solid var(--c-border)",
+          border: "none",
         } as React.CSSProperties}
       >
         <div ref={handleRef} className="ios-drag-handle" aria-hidden>

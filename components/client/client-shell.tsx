@@ -168,7 +168,7 @@ function OmatTiedotSection({ me }: { me: Me }) {
             onKeyDown={(e) => { if (e.key === "Enter") save(); if (e.key === "Escape") { setEditing(false); setNameVal(displayName); } }}
             style={{
               flex: 1, minWidth: 0, maxWidth: 148, padding: "5px 8px", borderRadius: "var(--r-sm)",
-              border: "1px solid var(--c-border)", background: "var(--c-surface2)",
+              border: "none", background: "var(--c-surface2)",
               color: "var(--c-text)", fontSize: 13, fontWeight: 600, outline: "none",
             }}
           />
@@ -181,11 +181,11 @@ function OmatTiedotSection({ me }: { me: Me }) {
             className="bw-save-btn"
             style={{
               width: 30, height: 30, borderRadius: "50%", padding: 0, flexShrink: 0,
-              background: saved ? "color-mix(in srgb, var(--c-success) 15%, transparent)" : "var(--c-surface2)",
-              border: `1px solid ${saved ? "color-mix(in srgb, var(--c-success) 40%, transparent)" : "var(--c-border)"}`,
+              background: saved ? "color-mix(in srgb, var(--c-success) 22%, transparent)" : "var(--c-surface2)",
+              border: "none",
               cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
               opacity: isPending ? 0.5 : 1,
-              transition: "background 200ms ease, border-color 200ms ease",
+              transition: "background 200ms ease",
             }}
           >
             <svg key={animKey} width="11" height="11" viewBox="0 0 24 24" fill="none"
@@ -205,7 +205,7 @@ function OmatTiedotSection({ me }: { me: Me }) {
             onClick={() => { setEditing(true); setSaved(false); }}
             style={{
               width: 28, height: 28, borderRadius: "50%", padding: 0, flexShrink: 0,
-              background: "var(--c-surface2)", border: "1px solid var(--c-border)",
+              background: "var(--c-surface2)", border: "none",
               cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
               color: "var(--c-text-muted)", transition: "background 150ms ease",
             }}
@@ -267,7 +267,7 @@ function SettingsPanel({ me, coach, closing, onAnimationEnd, hasUnread, markRead
         right: 12,
         width: 272,
         background: "var(--c-surface)",
-        border: "1px solid var(--c-border)",
+        border: "none",
         borderRadius: "var(--r-lg)",
         boxShadow: "0 8px 32px rgba(0,0,0,0.28)",
         zIndex: 50,
@@ -292,7 +292,7 @@ function SettingsPanel({ me, coach, closing, onAnimationEnd, hasUnread, markRead
           style={{
             width: "100%", display: "flex", alignItems: "center", gap: 10,
             padding: "9px 12px", borderRadius: "var(--r-md)", fontSize: 13, fontWeight: 500,
-            cursor: "pointer", border: "1px solid var(--c-border)",
+            cursor: "pointer", border: "none",
             background: "var(--c-surface2)", color: "var(--c-text)",
             transition: "background 150ms ease",
           }}
@@ -322,7 +322,7 @@ function SettingsPanel({ me, coach, closing, onAnimationEnd, hasUnread, markRead
           style={{
             width: "100%", display: "flex", alignItems: "center", gap: 10,
             padding: "9px 12px", borderRadius: "var(--r-md)", fontSize: 13, fontWeight: 500,
-            cursor: "pointer", border: "1px solid var(--c-border)",
+            cursor: "pointer", border: "none",
             background: "var(--c-surface2)", color: "var(--c-text)",
             transition: "background 150ms ease",
           }}
@@ -338,8 +338,8 @@ function SettingsPanel({ me, coach, closing, onAnimationEnd, hasUnread, markRead
             width: "100%", display: "flex", alignItems: "center", gap: 10,
             padding: "9px 12px", borderRadius: "var(--r-md)", fontSize: 13, fontWeight: 500,
             cursor: "pointer",
-            border: "1px solid color-mix(in srgb, var(--c-danger, #ef4444) 30%, transparent)",
-            background: "color-mix(in srgb, var(--c-danger, #ef4444) 8%, transparent)",
+            border: "none",
+            background: "color-mix(in srgb, var(--c-danger, #ef4444) 13%, transparent)",
             color: "var(--c-danger, #ef4444)",
             transition: "background 150ms ease",
           }}
@@ -411,7 +411,7 @@ function SettingsPanel({ me, coach, closing, onAnimationEnd, hasUnread, markRead
           style={{
             width: "100%", display: "flex", alignItems: "center", gap: 8,
             padding: "9px 12px", borderRadius: "var(--r-md)", fontSize: 13, fontWeight: 500,
-            cursor: "pointer", border: "1px solid var(--c-border)",
+            cursor: "pointer", border: "none",
             background: "var(--c-surface2)", color: "var(--c-text-muted)",
           }}
         >
@@ -597,10 +597,10 @@ export function ClientShell({
               display: "flex", alignItems: "center", gap: 6,
               padding: "4px 9px 4px 4px",
               borderRadius: "var(--r-pill)",
-              border: `1px solid ${settingsOpen ? "var(--c-pink)" : "var(--c-border)"}`,
+              border: "none",
               background: settingsOpen ? "var(--c-pink-dim)" : "var(--c-surface2)",
               cursor: "pointer",
-              transition: "background 150ms ease, border-color 150ms ease",
+              transition: "background 150ms ease",
               flexShrink: 0,
               boxShadow: "0 2px 12px rgba(0,0,0,0.15)",
             }}
@@ -615,7 +615,7 @@ export function ClientShell({
             }}>
               {nameInitials(me?.full_name)}
             </div>
-            <span style={{ fontSize: 12, color: "var(--c-text)", fontWeight: 600, maxWidth: 80, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            <span className="client-pill-name" style={{ fontSize: 12, color: "var(--c-text)", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {me?.full_name?.split(" ")[0] ?? ""}
             </span>
             <Gear
@@ -638,7 +638,7 @@ export function ClientShell({
                 position: "absolute", top: -2, right: -2,
                 width: 10, height: 10, borderRadius: "50%",
                 background: "var(--c-cta-bg)",
-                border: "2px solid var(--c-bg)",
+                border: "none",
                 pointerEvents: "none",
               }}
             />

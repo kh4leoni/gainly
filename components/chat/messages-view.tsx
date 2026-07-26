@@ -378,8 +378,8 @@ export function MessagesView({ userId, initialThreadId, layout = "client" }: { u
                 style={{
                   padding: "6px 14px",
                   borderRadius: "var(--r-xl)",
-                  border: `1px solid ${active ? "var(--c-pink)" : "var(--c-border)"}`,
-                  background: active ? "var(--c-pink-dim)" : "var(--c-surface)",
+                  border: "none",
+                  background: active ? "color-mix(in srgb, var(--c-pink) 20%, transparent)" : "var(--c-surface)",
                   color: active ? "var(--c-pink)" : "var(--c-text-muted)",
                   fontSize: 12,
                   fontWeight: active ? 700 : 400,
@@ -584,9 +584,9 @@ function ChatPane({
                     background: isOwn
                       ? (isCoach ? "hsl(var(--primary))" : "var(--c-pink)")
                       : (isCoach ? "hsl(var(--card))" : "var(--c-surface2)"),
-                    border: isOwn
+                    border: isOwn || !isCoach
                       ? "none"
-                      : (isCoach ? "1px solid hsl(var(--border))" : "1px solid var(--c-border)"),
+                      : "1px solid hsl(var(--border))",
                     // iOS-style asymmetric bubbles. Outer corner stays 18 only
                     // on the FIRST and LAST message of a group; intermediate
                     // bubbles use a smaller 6 to glue them visually.
@@ -760,7 +760,7 @@ function Composer({
           maxHeight: 120,
           resize: "none",
           background: isCoach ? "hsl(var(--background))" : "var(--c-surface2)",
-          border: isCoach ? "1.5px solid hsl(var(--border))" : "1px solid var(--c-border)",
+          border: isCoach ? "1.5px solid hsl(var(--border))" : "none",
           borderRadius: 20,
           padding: "9px 14px",
           color: isCoach ? "hsl(var(--foreground))" : "var(--c-text)",
@@ -771,13 +771,23 @@ function Composer({
           transition: "border-color 0.2s, box-shadow 0.2s",
           overflowY: "auto",
         }}
+        // The client composer is borderless, so focus reads as a filled tint;
+        // the coach one keeps its outline + ring.
         onFocus={(e) => {
-          e.target.style.borderColor = isCoach ? "hsl(var(--primary))" : "var(--c-pink)";
-          e.target.style.boxShadow = isCoach ? "0 0 0 3px color-mix(in srgb, hsl(var(--primary)) 12%, transparent)" : "0 0 0 3px color-mix(in srgb, var(--c-pink) 12%, transparent)";
+          if (isCoach) {
+            e.target.style.borderColor = "hsl(var(--primary))";
+            e.target.style.boxShadow = "0 0 0 3px color-mix(in srgb, hsl(var(--primary)) 12%, transparent)";
+          } else {
+            e.target.style.background = "color-mix(in srgb, var(--c-pink) 14%, var(--c-surface2))";
+          }
         }}
         onBlur={(e) => {
-          e.target.style.borderColor = isCoach ? "hsl(var(--border))" : "var(--c-border)";
-          e.target.style.boxShadow = "none";
+          if (isCoach) {
+            e.target.style.borderColor = "hsl(var(--border))";
+            e.target.style.boxShadow = "none";
+          } else {
+            e.target.style.background = "var(--c-surface2)";
+          }
         }}
       />
       <button

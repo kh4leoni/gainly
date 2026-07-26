@@ -48,7 +48,7 @@ export function MeasurementChart({
             formatter={(v: number) => [`${v} ${unit}`, ""]}
             contentStyle={{
               background: "var(--c-surface, hsl(var(--card)))",
-              border: "1px solid var(--c-border, hsl(var(--border)))",
+              border: "none",
               borderRadius: "var(--r-sm)",
               fontSize: 12,
             }}
