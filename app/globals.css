@@ -680,7 +680,9 @@ html.light [role="dialog"].client-themed {
    .ios-group-footer — fine-print footer rendered under the group */
 .ios-group {
   background: var(--c-surface);
-  border: 1px solid var(--c-border);
+  /* Borderless surface: the group reads as one flat fill. Row separators
+     (.ios-group-row::before) stay — they divide inside, they don't outline. */
+  border: none;
   border-radius: var(--r-lg);
   overflow: hidden;
   margin: 0 0 16px;
@@ -776,6 +778,14 @@ html.light [role="dialog"].client-themed {
     opacity 380ms var(--ease-ios),
     transform 380ms var(--ease-ios);
   will-change: opacity, transform;
+  /* Safety clamp: a long workout name may wrap freely, but stops at five
+     lines — past that it would push the whole page down. Ellipsis, then stop. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 .client-shell-scrolled .page-title-large {
   opacity: 0;
@@ -790,7 +800,10 @@ html.light [role="dialog"].client-themed {
   top: 0;
   left: 0;
   right: 0;
-  padding-top: env(safe-area-inset-top, 0px);
+  /* Centred, with a symmetric reserve so a long title can never slide under
+     the floating profile pill. The pill collapses to avatar + gear while
+     scrolled (see .client-pill-name), so 76px is enough on both sides. */
+  padding: env(safe-area-inset-top, 0px) 76px 0;
   height: calc(env(safe-area-inset-top, 0px) + 44px);
   display: flex;
   align-items: center;
@@ -816,8 +829,30 @@ html.light [role="dialog"].client-themed {
   opacity: 1;
   transform: none;
 }
+
+/* Profile pill first name — collapses away exactly when the compact title
+   appears, so the centred title gets the width back. The pill is absolutely
+   positioned, so this reflows nothing but itself. */
+.client-pill-name {
+  max-width: 80px;
+  opacity: 1;
+  transition:
+    max-width 380ms var(--ease-ios),
+    opacity 240ms var(--ease-ios),
+    margin-left 380ms var(--ease-ios);
+}
+.client-shell-scrolled .client-pill-name {
+  max-width: 0;
+  opacity: 0;
+  margin-left: -6px;
+}
 .client-compact-title-text {
   margin: 0;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 17px;
   font-weight: 700;
   letter-spacing: -0.2px;

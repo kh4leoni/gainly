@@ -108,7 +108,7 @@ export function PlateLoaderDialog({
         className="client-themed max-h-[85vh] flex flex-col overflow-hidden"
         style={{
           background: "var(--c-surface)",
-          border: "1px solid var(--c-border)",
+          border: "none",
         } as React.CSSProperties}
       >
         <div ref={handleRef} className="ios-drag-handle" aria-hidden>
@@ -142,8 +142,8 @@ export function PlateLoaderDialog({
                   onClick={() => setBarKg(b.kg)}
                   style={{
                     fontSize: 11, fontWeight: 600, padding: "6px 10px", borderRadius: "var(--r-xl)",
-                    border: `1px solid ${barKg === b.kg ? "var(--c-pink)" : "var(--c-border)"}`,
-                    background: barKg === b.kg ? "var(--c-pink-dim)" : "var(--c-surface2)",
+                    border: "none",
+                    background: barKg === b.kg ? "color-mix(in srgb, var(--c-pink) 20%, transparent)" : "var(--c-surface2)",
                     color: barKg === b.kg ? "var(--c-pink)" : "var(--c-text-muted)",
                     cursor: "pointer", fontFamily: "inherit",
                   }}
@@ -167,8 +167,8 @@ export function PlateLoaderDialog({
                   onClick={() => setMaxPlateKg(kg)}
                   style={{
                     fontSize: 11, fontWeight: 600, padding: "6px 12px", borderRadius: "var(--r-xl)",
-                    border: `1px solid ${maxPlateKg === kg ? "var(--c-pink)" : "var(--c-border)"}`,
-                    background: maxPlateKg === kg ? "var(--c-pink-dim)" : "var(--c-surface2)",
+                    border: "none",
+                    background: maxPlateKg === kg ? "color-mix(in srgb, var(--c-pink) 20%, transparent)" : "var(--c-surface2)",
                     color: maxPlateKg === kg ? "var(--c-pink)" : "var(--c-text-muted)",
                     cursor: "pointer", fontFamily: "inherit",
                   }}
@@ -182,7 +182,7 @@ export function PlateLoaderDialog({
           {nextSetWeight == null ? (
             <div style={{
               padding: "20px 14px", textAlign: "center",
-              border: "1px dashed var(--c-border)", borderRadius: "var(--r-md)",
+              border: "none", background: "var(--c-surface2)", borderRadius: "var(--r-md)",
               color: "var(--c-text-muted)", fontSize: 13,
             }}>
               Aseta painon tavoite sarjalle ensin.
@@ -190,7 +190,7 @@ export function PlateLoaderDialog({
           ) : total < barKg ? (
             <div style={{
               padding: "14px", borderRadius: "var(--r-md)",
-              border: "1px solid color-mix(in srgb, var(--c-warning) 30%, transparent)", background: "color-mix(in srgb, var(--c-warning) 8%, transparent)",
+              border: "none", background: "color-mix(in srgb, var(--c-warning) 14%, transparent)",
               color: "var(--c-warning)", fontSize: 13,
             }}>
               {total} kg on alle tangon painon ({barKg} kg). Käytä kevyempää tankoa tai vapaapainoja.
@@ -200,7 +200,7 @@ export function PlateLoaderDialog({
               {/* Plate visual — plates only */}
               <div style={{
                 background: "var(--c-surface2)",
-                border: "1px solid var(--c-border)",
+                border: "none",
                 borderRadius: "var(--r-md)", padding: "18px 14px",
                 display: "flex", alignItems: "center", justifyContent: "center",
                 gap: 2, minHeight: 160, overflowX: "auto",
@@ -255,7 +255,7 @@ export function PlateLoaderDialog({
               {!fits && (
                 <div style={{
                   marginTop: 12, padding: "10px 12px", borderRadius: "var(--r-md)",
-                  border: "1px solid color-mix(in srgb, var(--c-warning) 30%, transparent)", background: "color-mix(in srgb, var(--c-warning) 8%, transparent)",
+                  border: "none", background: "color-mix(in srgb, var(--c-warning) 14%, transparent)",
                   color: "var(--c-warning)", fontSize: 12,
                 }}>
                   {remainder} kg/puoli ei saatu kasaan tavanomaisilla levyillä.

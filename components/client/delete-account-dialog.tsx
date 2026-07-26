@@ -60,7 +60,7 @@ export function DeleteAccountDialog({
         onOpenChange(o);
       }}
     >
-      <DialogContent className="max-w-sm">
+      <DialogContent className="max-w-sm border-0">
         <DialogHeader>
           <DialogTitle>Poista tili pysyvästi?</DialogTitle>
           <DialogDescription>

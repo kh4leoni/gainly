@@ -96,7 +96,7 @@ export function MeasurementSection({
             width: 68,
             padding: "5px 8px",
             borderRadius: "var(--r-sm)",
-            border: "1px solid var(--c-border)",
+            border: "none",
             background: "var(--c-surface2)",
             color: "var(--c-text)",
             fontSize: 13,
@@ -119,14 +119,14 @@ export function MeasurementSection({
             borderRadius: "50%",
             padding: 0,
             flexShrink: 0,
-            background: saved ? "color-mix(in srgb, var(--c-success) 15%, transparent)" : "var(--c-surface2)",
-            border: `1px solid ${saved ? "color-mix(in srgb, var(--c-success) 40%, transparent)" : "var(--c-border)"}`,
+            background: saved ? "color-mix(in srgb, var(--c-success) 22%, transparent)" : "var(--c-surface2)",
+            border: "none",
             cursor: "pointer",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             opacity: isPending ? 0.5 : 1,
-            transition: "background 200ms ease, border-color 200ms ease",
+            transition: "background 200ms ease",
           }}
         >
           <svg

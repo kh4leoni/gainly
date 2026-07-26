@@ -50,7 +50,6 @@ function SetRow({
       background: isPr ? STATUS.pr.bg : "transparent",
       borderRadius: "var(--r-xs)",
       padding: "4px 8px",
-      borderLeft: isPr ? `3px solid ${STATUS.pr.fg}` : "3px solid transparent",
     }}>
       <span style={{ width: leadWidth, color: "var(--c-text-subtle)", fontSize: 11, flexShrink: 0 }}>
         {leadLabel}
@@ -61,8 +60,8 @@ function SetRow({
       {rpe != null && (
         <span style={{
           fontSize: 10, fontWeight: 700, padding: "2px 7px", borderRadius: "var(--r-xl)",
-          background: "color-mix(in srgb, var(--c-pink) 10%, transparent)", color: "var(--c-pink)",
-          border: "1px solid color-mix(in srgb, var(--c-pink) 20%, transparent)",
+          background: "color-mix(in srgb, var(--c-pink) 16%, transparent)", color: "var(--c-pink)",
+          border: "none",
         }}>
           RPE {rpe}
         </span>
@@ -72,24 +71,46 @@ function SetRow({
   );
 }
 
-function WorkoutCard({ w }: { w: PastWorkout }) {
+/** "Arnold Golden Six · Jakso 1 · Vk 3" — where this workout sat in the plan. */
+function contextLabel(w: PastWorkout): string {
+  const week = w.program_days?.program_weeks;
+  const block = week?.program_blocks;
+  const prog = block?.programs;
+  if (!week || !block || !prog) return "";
+  return [
+    stripCopySuffix(prog.title),
+    stripCopySuffix(block.name) || `Jakso ${block.block_number}`,
+    `Vk ${week.week_number}`,
+  ].filter(Boolean).join(" · ");
+}
+
+function WorkoutCard({ w, showContext = false }: { w: PastWorkout; showContext?: boolean }) {
   const [open, setOpen] = useState(false);
   const wl = pickRichestLog(w.workout_logs ?? []);
   const serverSets = wl?.set_logs ?? [];
   const grouped = groupSetsByExercise(serverSets);
-  const exNames = (w.program_days?.program_exercises ?? [])
-    .slice().sort((a, b) => a.order_idx - b.order_idx)
-    .map((pe) => pe.exercises?.name).filter(Boolean);
+  // Prefer what was actually logged; fall back to the prescription when a
+  // workout was marked done without any sets.
+  const exNames = grouped.length > 0
+    ? grouped.map((g) => g.name)
+    : (w.program_days?.program_exercises ?? [])
+        .slice().sort((a, b) => a.order_idx - b.order_idx)
+        .map((pe) => pe.exercises?.name)
+        .filter((n): n is string => !!n);
   const unsynced = useUnsyncedForWorkout(w.id);
+  const context = showContext ? contextLabel(w) : "";
 
+  // The date is what the eye looks for in a history list, so it leads. Every
+  // row here is completed by definition — a "Tehty" pill on all of them would
+  // carry no information, and the sync badge only earns space when it differs.
   const dateStr = w.completed_at
-    ? new Date(w.completed_at).toLocaleDateString("fi-FI", { weekday: "short", day: "numeric", month: "numeric", year: "numeric" })
+    ? new Date(w.completed_at).toLocaleDateString("fi-FI", { weekday: "short", day: "numeric", month: "numeric" })
     : "";
 
   return (
     <div style={{
       background: "var(--c-surface)",
-      border: "1px solid var(--c-border)",
+      border: "none",
       borderRadius: "var(--r-md)",
       overflow: "hidden",
     }}>
@@ -103,17 +124,21 @@ function WorkoutCard({ w }: { w: PastWorkout }) {
         }}
       >
         <div style={{ minWidth: 0 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 3 }}>
-            <StatusPill kind="done" compact />
-            <span style={{ fontSize: 11, color: "var(--c-text-muted)" }}>{dateStr}</span>
-            <SyncBadge synced={!unsynced} size={11} />
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <span style={{ fontSize: 14, fontWeight: 700, color: "var(--c-text)" }}>{dateStr}</span>
+            {unsynced && <SyncBadge synced={false} size={11} />}
           </div>
-          <div style={{ fontSize: 14, fontWeight: 700, color: "var(--c-text)", marginBottom: 2 }}>
+          <div style={{ fontSize: 13, color: "var(--c-text)", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
             {w.program_days?.name ?? "Treeni"}
           </div>
+          {context && (
+            <div style={{ fontSize: 11, color: "var(--c-text-subtle)", marginTop: 3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              {context}
+            </div>
+          )}
           {exNames.length > 0 && (
-            <div style={{ fontSize: 12, color: "var(--c-text-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-              {(exNames as string[]).join(" · ")}
+            <div style={{ fontSize: 11, color: "var(--c-text-muted)", marginTop: 3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              {exNames.join(" · ")}
             </div>
           )}
         </div>
@@ -127,7 +152,7 @@ function WorkoutCard({ w }: { w: PastWorkout }) {
         <div style={{ borderTop: "1px solid var(--c-border)", padding: "12px 14px 14px" }}>
           {wl?.notes && (
             <div style={{
-              background: "color-mix(in srgb, var(--c-pink) 7%, transparent)", border: "1px solid color-mix(in srgb, var(--c-pink) 18%, transparent)",
+              background: "color-mix(in srgb, var(--c-pink) 12%, transparent)", border: "none",
               borderRadius: "var(--r-md)", padding: "8px 12px", marginBottom: 12,
             }}>
               <div style={{ fontSize: 10, color: "var(--c-pink)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.8px", marginBottom: 3 }}>
@@ -168,7 +193,7 @@ function WorkoutCard({ w }: { w: PastWorkout }) {
             style={{
               display: "block", marginTop: 14, textAlign: "center",
               padding: "9px 16px", borderRadius: "var(--r-md)",
-              background: "var(--c-surface2)", border: "1px solid var(--c-border)",
+              background: "var(--c-surface2)", border: "none",
               fontSize: 13, fontWeight: 600, color: "var(--c-text-muted)",
               textDecoration: "none",
             }}
@@ -188,7 +213,7 @@ function LocalOnlyCard({ completedAt }: { completedAt: string | null }) {
   return (
     <div style={{
       background: "var(--c-surface)",
-      border: "1px dashed var(--c-border)",
+      border: "none",
       borderRadius: "var(--r-lg)",
       padding: "14px 16px",
     }}>
@@ -278,21 +303,50 @@ function buildHierarchy(workouts: PastWorkout[]): { programs: ProgramGroup[]; or
   return { programs, orphans };
 }
 
+// Reverse-chronological, grouped by month — the axis people actually recall.
+type MonthGroup = { key: string; label: string; workouts: PastWorkout[] };
+
+function buildTimeline(workouts: PastWorkout[]): MonthGroup[] {
+  const byMonth = new Map<string, MonthGroup>();
+  const sorted = [...workouts].sort((a, b) => {
+    const ta = a.completed_at ? new Date(a.completed_at).getTime() : 0;
+    const tb = b.completed_at ? new Date(b.completed_at).getTime() : 0;
+    return tb - ta;
+  });
+  for (const w of sorted) {
+    const d = w.completed_at ? new Date(w.completed_at) : null;
+    const key = d ? `${d.getFullYear()}-${d.getMonth()}` : "—";
+    let g = byMonth.get(key);
+    if (!g) {
+      const raw = d ? d.toLocaleDateString("fi-FI", { month: "long", year: "numeric" }) : "Ajankohta tuntematon";
+      g = { key, label: raw.charAt(0).toUpperCase() + raw.slice(1), workouts: [] };
+      byMonth.set(key, g);
+    }
+    g.workouts.push(w);
+  }
+  return Array.from(byMonth.values());
+}
+
+// Nested sections step the surface instead of relying on an outline, so depth
+// stays readable: level 0 sits on the page, 1 and 2 sit inside their parent.
+const SECTION_BG = ["var(--c-surface)", "var(--c-surface2)", "var(--c-surface3)"] as const;
+
 function CollapseSection({
-  title, subtitle, count, defaultOpen, accent, children,
+  title, subtitle, count, defaultOpen, accent, depth = 0, children,
 }: {
   title: string;
   subtitle?: string;
   count: number;
   defaultOpen?: boolean;
   accent?: string;
+  depth?: number;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(!!defaultOpen);
   return (
     <div style={{
-      background: "var(--c-surface)",
-      border: "1px solid var(--c-border)",
+      background: SECTION_BG[Math.min(depth, SECTION_BG.length - 1)],
+      border: "none",
       borderRadius: "var(--r-lg)",
       overflow: "hidden",
     }}>
@@ -310,7 +364,13 @@ function CollapseSection({
             <span style={{ width: 4, height: 28, borderRadius: 2, background: accent, flexShrink: 0 }} />
           )}
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: 14, fontWeight: 700, color: "var(--c-text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            <div style={{
+              fontSize: depth === 0 ? 15 : depth === 1 ? 13 : 12,
+              fontWeight: depth === 0 ? 800 : 700,
+              letterSpacing: depth === 0 ? "-0.2px" : 0,
+              color: depth === 2 ? "var(--c-text-muted)" : "var(--c-text)",
+              overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
+            }}>
               {title}
             </div>
             {subtitle && (
@@ -323,7 +383,7 @@ function CollapseSection({
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
           <span style={{
             fontSize: 11, fontWeight: 700, color: "var(--c-text-muted)",
-            background: "var(--c-surface2)", border: "1px solid var(--c-border)",
+            background: "var(--c-surface2)", border: "none",
             padding: "3px 8px", borderRadius: "var(--r-xl)",
           }}>
             {count}
@@ -389,9 +449,16 @@ function buildSearchGroups(workouts: PastWorkout[], q: string): Array<{ name: st
   return groups;
 }
 
+const VIEWS = [
+  { id: "aikajana", label: "Aikajana" },
+  { id: "ohjelmat", label: "Ohjelmat" },
+] as const;
+type ViewId = typeof VIEWS[number]["id"];
+
 export function HistoryView({ clientId }: { clientId: string }) {
   const supabase = createClient();
   const [query, setQuery] = useState("");
+  const [view, setView] = useState<ViewId>("aikajana");
 
   const { data: workouts = [], isLoading } = useQuery({
     queryKey: ["past-workouts", clientId],
@@ -404,13 +471,45 @@ export function HistoryView({ clientId }: { clientId: string }) {
   const localOnly = useLocalCompletedNotInServer(clientId, serverIds);
 
   const { programs, orphans } = useMemo(() => buildHierarchy(workouts), [workouts]);
+  const timeline = useMemo(() => buildTimeline(workouts), [workouts]);
   const searching = query.trim().length > 0;
   const searchGroups = useMemo(() => buildSearchGroups(workouts, query), [workouts, query]);
 
   return (
     <div style={{ flex: 1 }}>
       <div style={{ padding: "8px 16px 32px" }}>
-      <Subtitle style={{ marginBottom: 16 }}>Tehdyt treenit</Subtitle>
+      <Subtitle style={{ marginBottom: 12 }}>Tehdyt treenit</Subtitle>
+
+      {/* Time is the default axis; the program tree stays available for people
+          who think in blocks and weeks. Hidden while searching — search has its
+          own flat, exercise-first shape. */}
+      {!searching && (
+        <div style={{ display: "flex", gap: 6, marginBottom: 14 }}>
+          {VIEWS.map((v) => {
+            const active = view === v.id;
+            return (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => setView(v.id)}
+                aria-pressed={active}
+                style={{
+                  padding: "6px 14px",
+                  borderRadius: "var(--r-pill)",
+                  border: "none",
+                  background: active ? "color-mix(in srgb, var(--c-pink) 20%, transparent)" : "var(--c-surface2)",
+                  color: active ? "var(--c-pink)" : "var(--c-text-muted)",
+                  fontSize: 12, fontWeight: 700, fontFamily: "inherit",
+                  cursor: "pointer", whiteSpace: "nowrap",
+                  transition: "background 150ms ease, color 150ms ease",
+                }}
+              >
+                {v.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       <div style={{ position: "relative", marginBottom: 20 }}>
         <input
@@ -423,7 +522,7 @@ export function HistoryView({ clientId }: { clientId: string }) {
             padding: "10px 36px 10px 14px",
             borderRadius: "var(--r-md)",
             background: "var(--c-surface)",
-            border: "1px solid var(--c-border)",
+            border: "none",
             color: "var(--c-text)",
             fontSize: 14,
             fontFamily: "inherit",
@@ -479,7 +578,7 @@ export function HistoryView({ clientId }: { clientId: string }) {
             searchGroups.map(({ name, hits }) => (
               <div key={name} style={{
                 background: "var(--c-surface)",
-                border: "1px solid var(--c-border)",
+                border: "none",
                 borderRadius: "var(--r-md)",
                 padding: "12px 14px",
               }}>
@@ -487,7 +586,7 @@ export function HistoryView({ clientId }: { clientId: string }) {
                   <div style={{ fontSize: 13, fontWeight: 700, color: "var(--c-text)" }}>{name}</div>
                   <span style={{
                     fontSize: 10, fontWeight: 700, color: "var(--c-text-muted)",
-                    background: "var(--c-surface2)", border: "1px solid var(--c-border)",
+                    background: "var(--c-surface2)", border: "none",
                     padding: "2px 7px", borderRadius: "var(--r-xl)",
                   }}>
                     {hits.length} sarjaa
@@ -517,11 +616,24 @@ export function HistoryView({ clientId }: { clientId: string }) {
         </div>
       )}
 
-      {!searching && <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      {!searching && view === "aikajana" && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+          {timeline.map((m) => (
+            <div key={m.key}>
+              <SectionLabel style={{ marginBottom: 10 }}>{m.label}</SectionLabel>
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                {m.workouts.map((w) => <WorkoutCard key={w.id} w={w} showContext />)}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {!searching && view === "ohjelmat" && <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {programs.map((pg, pi) => (
           <CollapseSection
             key={pg.id}
-            title={pg.title}
+            title={stripCopySuffix(pg.title) || pg.title}
             subtitle={`${pg.blocks.length} jaksoa`}
             count={pg.workoutCount}
             defaultOpen={pi === 0}
@@ -534,6 +646,7 @@ export function HistoryView({ clientId }: { clientId: string }) {
                 subtitle={`${bg.weeks.length} viikkoa`}
                 count={bg.workoutCount}
                 defaultOpen={pi === 0 && bi === 0}
+                depth={1}
               >
                 {bg.weeks.map((wg, wi) => (
                   <CollapseSection
@@ -541,6 +654,7 @@ export function HistoryView({ clientId }: { clientId: string }) {
                     title={stripCopySuffix(wg.name) || `Viikko ${wg.weekNumber}`}
                     count={wg.workouts.length}
                     defaultOpen={pi === 0 && bi === 0 && wi === 0}
+                    depth={2}
                   >
                     {wg.workouts.map((w) => <WorkoutCard key={w.id} w={w} />)}
                   </CollapseSection>

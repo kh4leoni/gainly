@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { SurfaceCard, surfaceCardStyle } from "@/components/ui/surface-card";
 import { Moon } from "@phosphor-icons/react";
 import { Eyebrow, SectionLabel, Subtitle } from "@/components/ui/typography";
+import { useLocalHasSets } from "@/lib/offline/reads";
 
 const FI_DAYS = ["sunnuntai","maanantai","tiistai","keskiviikko","torstai","perjantai","lauantai"];
 
@@ -85,6 +86,10 @@ export function ClientDashboardView({
   const dateLabel = `${FI_DAYS[now.getDay()] ?? ""} ${now.getDate()}.${now.getMonth() + 1}.${now.getFullYear()}`;
 
   const workout = nextWorkout.data;
+  // Started = at least one set logged, on the server or still only in Dexie.
+  const localHasSets = useLocalHasSets(workout?.id);
+  const serverHasSets = (workout?.workout_logs ?? []).some((wl) => (wl.set_logs ?? []).length > 0);
+  const started = serverHasSets || localHasSets;
   const exercises = workout?.program_days?.program_exercises ?? [];
   const exNames = exercises
     .slice()
@@ -226,7 +231,7 @@ export function ClientDashboardView({
       {workout ? (
         <div style={{
           background: "var(--c-hero-bg)",
-          border: "1px solid var(--c-hero-border)",
+          border: "none",
           borderRadius: "var(--r-2xl)",
           padding: "22px 22px 20px",
           marginTop: "auto",
@@ -253,7 +258,7 @@ export function ClientDashboardView({
                   style={{
                     position: "absolute", top: 14, right: 14,
                     width: 34, height: 34, borderRadius: "50%",
-                    border: "1px solid var(--c-hero-border)",
+                    border: "none",
                     background: "var(--c-pink-dim)",
                     color: "var(--c-text)",
                     display: "flex", alignItems: "center", justifyContent: "center",
@@ -271,7 +276,7 @@ export function ClientDashboardView({
           )}
           <div style={{ marginBottom: 14 }}>
             <Eyebrow tone="accent" style={{ letterSpacing: "1.5px", marginBottom: 6 }}>
-              Seuraava treeni
+              {started ? "Treeni kesken" : "Seuraava treeni"}
             </Eyebrow>
             <div style={{ fontSize: 28, fontWeight: 800, letterSpacing: "-0.8px", lineHeight: 1.1 }}>
               {workout.program_days?.name ?? "Treeni"}
@@ -309,7 +314,7 @@ export function ClientDashboardView({
               letterSpacing: "-0.3px",
             }}
           >
-            Aloita treeni
+            {started ? "Jatka treeniä" : "Aloita treeni"}
           </Link>
         </div>
       ) : (
@@ -327,7 +332,7 @@ export function ClientDashboardView({
                   padding: "11px 18px",
                   borderRadius: "var(--r-md)",
                   background: "var(--c-surface2)",
-                  border: "1px solid var(--c-border)",
+                  border: "none",
                   color: "var(--c-text)",
                   fontSize: 13,
                   fontWeight: 600,

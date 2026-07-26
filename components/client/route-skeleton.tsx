@@ -29,7 +29,7 @@ function DashboardSkeleton() {
       {/* HERO: Next workout — pink-tinted */}
       <div style={{
         background: "linear-gradient(135deg,color-mix(in srgb, var(--c-pink) 14%, transparent) 0%,color-mix(in srgb, var(--c-pink) 9%, transparent) 100%)",
-        border: "1px solid color-mix(in srgb, var(--c-pink) 22%, transparent)",
+        border: "none",
         borderRadius: "var(--r-2xl)",
         padding: "22px 22px 20px",
         marginBottom: 22,
@@ -47,7 +47,7 @@ function DashboardSkeleton() {
           <div key={i} style={{
             flex: 1,
             background: "var(--c-surface)",
-            border: "1px solid var(--c-border)",
+            border: "none",
             borderRadius: "var(--r-xl)",
             padding: 16,
           }}>
@@ -62,7 +62,7 @@ function DashboardSkeleton() {
       {/* Latest PRs */}
       <div style={{
         background: "var(--c-surface)",
-        border: "1px solid var(--c-border)",
+        border: "none",
         borderRadius: "var(--r-xl)",
         padding: 20,
       }}>
@@ -115,7 +115,7 @@ function OhjelmaSkeleton() {
       <div style={{ padding: "0 20px" }}>
         <div style={{
           background: "var(--c-surface)",
-          border: "1px solid var(--c-border)",
+          border: "none",
           borderRadius: "var(--r-lg)",
           overflow: "hidden",
         }}>
@@ -151,7 +151,7 @@ function ProgressSkeleton() {
       {/* Searchable select */}
       <div style={{
         background: "var(--c-surface)",
-        border: "1px solid var(--c-border)",
+        border: "none",
         borderRadius: "var(--r-md)",
         padding: "12px 14px",
         marginBottom: 22,
@@ -171,7 +171,7 @@ function ProgressSkeleton() {
         {[0, 1, 2, 3, 4].map((i) => (
           <div key={i} style={{
             background: "var(--c-surface)",
-            border: "1px solid var(--c-border)",
+            border: "none",
             borderRadius: "var(--r-lg)",
             padding: "14px 16px",
             display: "flex",
@@ -197,7 +197,7 @@ function HistoriaSkeleton() {
       {/* Search input */}
       <div style={{
         background: "var(--c-surface)",
-        border: "1px solid var(--c-border)",
+        border: "none",
         borderRadius: "var(--r-md)",
         padding: "11px 14px",
         marginBottom: 22,
@@ -210,7 +210,7 @@ function HistoriaSkeleton() {
         {[0, 1, 2, 3].map((i) => (
           <div key={i} style={{
             background: "var(--c-surface)",
-            border: "1px solid var(--c-border)",
+            border: "none",
             borderRadius: "var(--r-lg)",
             padding: "14px 16px",
           }}>
@@ -249,7 +249,7 @@ function WorkoutSkeleton() {
         {[0, 1, 2].map((i) => (
           <div key={i} style={{
             background: "var(--c-surface)",
-            border: "1px solid var(--c-border)",
+            border: "none",
             borderRadius: "var(--r-xl)",
             overflow: "hidden",
           }}>

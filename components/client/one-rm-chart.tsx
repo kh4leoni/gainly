@@ -26,7 +26,9 @@ export function OneRmTrend({
   return (
     <div style={{ height, width: "100%" }}>
       <ResponsiveContainer>
-        <AreaChart data={chartData} margin={{ top: 6, right: 6, left: -18, bottom: 0 }}>
+        {/* left: 0 — a negative left margin used to pull the plot area over the
+            Y axis, which clipped its own tick labels out of view. */}
+        <AreaChart data={chartData} margin={{ top: 6, right: 6, left: 0, bottom: 0 }}>
           <defs>
             <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor={color} stopOpacity={0.26} />
@@ -46,14 +48,16 @@ export function OneRmTrend({
             tickLine={false}
             axisLine={false}
             domain={["auto", "auto"]}
-            width={36}
+            allowDecimals={false}
+            tickFormatter={(v: number) => String(Math.round(v))}
+            width={34}
           />
           <Tooltip
             labelFormatter={(v) => new Date(v as string).toLocaleDateString("fi-FI")}
             formatter={(v: number) => [`${Math.round(v)} kg`, "e1RM"]}
             contentStyle={{
               background: "var(--c-surface)",
-              border: "1px solid var(--c-border)",
+              border: "none",
               borderRadius: "var(--r-sm)",
               fontSize: 12,
             }}

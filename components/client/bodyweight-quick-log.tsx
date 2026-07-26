@@ -85,7 +85,7 @@ export function BodyweightQuickLog({
     <div
       style={{
         background: "var(--c-surface)",
-        border: "1px solid var(--c-border)",
+        border: "none",
         borderRadius: "var(--r-xl)",
         padding: "16px 18px 18px",
       }}
@@ -117,7 +117,7 @@ export function BodyweightQuickLog({
           className="bw-quick-step"
           style={{
             width: 44, height: 44, borderRadius: "50%",
-            border: "1px solid var(--c-border)",
+            border: "none",
             background: "var(--c-surface2)",
             color: "var(--c-text)",
             cursor: "pointer",
@@ -154,7 +154,7 @@ export function BodyweightQuickLog({
           className="bw-quick-step"
           style={{
             width: 44, height: 44, borderRadius: "50%",
-            border: "1px solid var(--c-border)",
+            border: "none",
             background: "var(--c-surface2)",
             color: "var(--c-text)",
             cursor: "pointer",
@@ -178,7 +178,7 @@ export function BodyweightQuickLog({
           borderRadius: "var(--r-md)",
           fontSize: 13,
           fontWeight: 700,
-          border: "1px solid transparent",
+          border: "none",
           background: saveDisabled
             ? "var(--c-surface2)"
             : "var(--c-pink)",

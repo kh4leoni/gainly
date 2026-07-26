@@ -60,7 +60,7 @@ function DayHero({ m }: { m: Macros }) {
     <div
       className="card-enter"
       style={{
-        borderRadius: "var(--r-2xl)", border: "1px solid var(--c-border)",
+        borderRadius: "var(--r-2xl)", border: "none",
         background: "linear-gradient(160deg, var(--c-surface2) 0%, var(--c-surface) 70%)",
         padding: "18px 18px 16px", position: "relative", overflow: "hidden",
       }}
@@ -102,7 +102,7 @@ function MealCard({
   return (
     <div
       className={`card-enter card-enter-${Math.min(index + 1, 6)}`}
-      style={{ background: "var(--c-surface)", border: "1px solid var(--c-border)", borderRadius: "var(--r-lg)", padding: "13px 15px" }}
+      style={{ background: "var(--c-surface)", border: "none", borderRadius: "var(--r-lg)", padding: "13px 15px" }}
     >
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 10 }}>
         <p style={{ fontSize: 14, fontWeight: 700, color: "var(--c-text)", letterSpacing: "-0.2px" }}>{meal.name ?? "Ateria"}</p>
@@ -125,8 +125,8 @@ function MealCard({
                 aria-pressed={selected}
                 style={{
                   flex: "1 1 auto", minWidth: 0, padding: "7px 10px", borderRadius: "var(--r-md)",
-                  border: `1px solid ${selected ? "color-mix(in srgb, var(--c-pink) 40%, transparent)" : "var(--c-border)"}`,
-                  background: selected ? "var(--c-pink-dim)" : "var(--c-surface2)",
+                  border: "none",
+                  background: selected ? "color-mix(in srgb, var(--c-pink) 20%, transparent)" : "var(--c-surface2)",
                   cursor: "pointer", fontFamily: "inherit", textAlign: "left",
                   transition: "all 0.15s ease",
                 }}
@@ -202,8 +202,8 @@ export function ClientMealPlanView({ plan }: { plan: MealPlanFull | null }) {
                 aria-pressed={selected}
                 style={{
                   flexShrink: 0, padding: "8px 15px", borderRadius: "var(--r-pill)",
-                  border: `1px solid ${selected ? "color-mix(in srgb, var(--c-pink) 35%, transparent)" : "var(--c-border)"}`,
-                  background: selected ? "var(--c-pink-dim)" : "var(--c-surface)",
+                  border: "none",
+                  background: selected ? "color-mix(in srgb, var(--c-pink) 20%, transparent)" : "var(--c-surface)",
                   color: selected ? "var(--c-pink)" : "var(--c-text-muted)",
                   fontFamily: "inherit", fontSize: 12, fontWeight: 700, letterSpacing: "0.2px", cursor: "pointer",
                   transition: "all 0.15s ease",
