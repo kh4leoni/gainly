@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { House, CalendarDots, TrendUp, ClockCounterClockwise, ChatCircle, Sun, Moon, SignOut, PencilSimple, Gear, Key, UserMinus, Sparkle, CaretRight, DeviceMobile } from "@phosphor-icons/react";
 import { ChangePasswordDialog } from "@/components/client/change-password-dialog";
@@ -26,15 +26,62 @@ function pageTitle(pathname: string): string {
   return match ? ROUTE_TITLE[match]! : "";
 }
 
+// Large title sizes, biggest first. A long single word ("Penkkipunnerrus") must
+// never be split mid-word — on a 390px iPhone the column is only ~218px wide
+// once the profile pill's reserve is taken out — so the title steps down a size
+// until the longest word fits instead.
+const TITLE_SIZES = [32, 29, 26, 23, 21, 19] as const;
+
+// Measuring must happen before paint, but the server render has no layout —
+// fall back to useEffect there so React doesn't warn.
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
 function PageTitle({ title }: { title: string }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  const [size, setSize] = useState<number>(TITLE_SIZES[0]);
+  const lastWidthRef = useRef(0);
+
+  useIsoLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    // Overflowing text still reports its full extent in scrollWidth, so the
+    // first size where nothing overflows is the largest one that fits.
+    const fit = () => {
+      let chosen: number = TITLE_SIZES[TITLE_SIZES.length - 1]!;
+      for (const s of TITLE_SIZES) {
+        el.style.fontSize = `${s}px`;
+        if (el.scrollWidth <= el.clientWidth + 1) { chosen = s; break; }
+      }
+      el.style.fontSize = `${chosen}px`;
+      setSize(chosen);
+    };
+    fit();
+
+    // Watch the container's width only. Re-fitting changes the title's own
+    // height, so observing the h1 itself would feed back into the observer.
+    const target = el.parentElement;
+    if (!target || typeof ResizeObserver === "undefined") return;
+    lastWidthRef.current = target.getBoundingClientRect().width;
+    const ro = new ResizeObserver((entries) => {
+      const w = entries[0]?.contentRect.width ?? 0;
+      if (Math.abs(w - lastWidthRef.current) < 1) return;
+      lastWidthRef.current = w;
+      fit();
+    });
+    ro.observe(target);
+    return () => ro.disconnect();
+  }, [title]);
+
   if (!title) return null;
   return (
     <h1
+      ref={ref}
       className="page-title-large"
       style={{
         margin: 0,
         padding: "14px 152px 6px 20px",
-        fontSize: 32,
+        fontSize: size,
         fontWeight: 800,
         letterSpacing: "-0.8px",
         color: "var(--c-text)",
@@ -57,6 +104,7 @@ import { RouteSkeleton } from "@/components/client/route-skeleton";
 import { AppSplash } from "@/components/client/app-splash";
 import { PullToRefresh } from "@/components/ui/pull-to-refresh";
 import { usePageTitleValue } from "@/lib/page-title-context";
+import { useLoggerMode } from "@/lib/logger-mode";
 import type { ReactNode } from "react";
 
 const NAV = [
@@ -246,8 +294,10 @@ function SettingsPanel({ me, coach, closing, onAnimationEnd, hasUnread, markRead
   markRead: () => void;
 }) {
   const { resolvedTheme, setTheme } = useTheme();
+  const [loggerMode, setLoggerMode] = useLoggerMode();
   const [mounted, setMounted] = useState(false);
   const [omatOpen, setOmatOpen] = useState(true);
+  const [treeniOpen, setTreeniOpen] = useState(false);
   const [tiliOpen, setTiliOpen] = useState(false);
   const [ilmoOpen, setIlmoOpen] = useState(false);
   const [pwOpen, setPwOpen] = useState(false);
@@ -311,6 +361,32 @@ function SettingsPanel({ me, coach, closing, onAnimationEnd, hasUnread, markRead
           <CaretRight size={13} color="var(--c-text-muted)" />
         </button>
       </div>
+
+      {D}
+
+      {/* Treeni — logger view. Device-local, so it takes effect immediately. */}
+      <CollapsibleSection title="Treeni" open={treeniOpen} onToggle={() => setTreeniOpen(v => !v)}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <p style={{ fontSize: 13, fontWeight: 600, color: "var(--c-text)" }}>Fokustila</p>
+            <p style={{ fontSize: 11, color: "var(--c-text-muted)", marginTop: 3, lineHeight: 1.45 }}>
+              {loggerMode === "focus"
+                ? "Yksi liike ja sarja kerrallaan, painoliukuri ja palautuskello."
+                : "Klassinen näkymä: kaikki liikkeet listana, sarjat taulukkona."}
+            </p>
+          </div>
+          <button
+            role="switch"
+            aria-checked={loggerMode === "focus"}
+            aria-label="Fokustila"
+            onClick={() => setLoggerMode(loggerMode === "focus" ? "classic" : "focus")}
+            className="ios-toggle"
+            data-on={loggerMode === "focus" ? "1" : "0"}
+          >
+            <span className="ios-toggle-thumb" />
+          </button>
+        </div>
+      </CollapsibleSection>
 
       {D}
 
