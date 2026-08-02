@@ -16,6 +16,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { SurfaceCard, surfaceCardStyle } from "@/components/ui/surface-card";
 import { WifiSlash, Trophy } from "@phosphor-icons/react";
 import { Eyebrow, SectionLabel, Subtitle } from "@/components/ui/typography";
+import { AppHeader } from "@/components/client/app-header";
+import { Segmented, SearchField } from "@/components/client/header-controls";
 
 type Exercise = { id: string; name: string };
 type PR = {
@@ -187,46 +189,28 @@ export function ProgressView({
   const { squat: sqE1, bench: bE1, dead: dE1 } = bigThreeE1rm;
   const bigThreeTotal = sqE1 != null && bE1 != null && dE1 != null ? sqE1 + bE1 + dE1 : null;
 
-  const segStyle = (active: boolean): React.CSSProperties => ({
-    flex: 1,
-    padding: "7px 0",
-    borderRadius: "var(--r-sm)",
-    border: "none",
-    background: active ? "var(--c-surface)" : "transparent",
-    fontWeight: 600,
-    fontSize: 13,
-    cursor: "pointer",
-    color: active ? "var(--c-text)" : "var(--c-text-muted)",
-    transition: "all 0.15s",
-    boxShadow: active ? "0 1px 4px rgba(0,0,0,0.12)" : "none",
-    fontFamily: "inherit",
-  });
-
-  const paneInner: React.CSSProperties = { padding: "0 20px" };
+  const paneInner: React.CSSProperties = { padding: "0 12px" };
 
   return (
-    <div style={{ flex: 1, paddingTop: 8, paddingBottom: 20 }}>
-      <div style={{ padding: "0 20px" }}>
-        <SectionLabel style={{ marginBottom: 12, letterSpacing: "0.6px" }}>
-          {TAB_LABEL[tab]}
-        </SectionLabel>
-
-        {/* Segmented toggle — clicks scroll the pager */}
-        <div style={{
-          display: "flex",
-          background: "var(--c-surface2)",
-          borderRadius: "var(--r-md)",
-          padding: 3,
-          marginBottom: 10,
-        }}>
-          {TABS.map((t) => (
-            <button key={t} style={segStyle(tab === t)} onClick={() => jumpTo(t)}>
-              {TAB_LABEL[t]}
-            </button>
-          ))}
-        </div>
-
-      </div>
+    <div style={{ flex: 1, paddingBottom: 20 }}>
+      {/* Segmented switches the pager; the search filters the records pane,
+          which is where the pager opens. */}
+      <AppHeader title="Gains">
+        <Segmented
+          options={TABS.map((t) => ({ value: t, label: TAB_LABEL[t] }))}
+          value={tab}
+          onChange={jumpTo}
+          style={{ marginTop: 18 }}
+        />
+        {/* Always mounted: the pager syncs `tab` from scroll position, so a
+            conditional field would resize the panel mid-swipe. Typing from
+            another pane jumps back to the records it filters. */}
+        <SearchField
+          value={query}
+          onChange={(v) => { setQuery(v); if (v && tab !== "ennätykset") jumpTo("ennätykset"); }}
+          style={{ marginTop: 14 }}
+        />
+      </AppHeader>
 
       <div
         ref={scrollerRef}
@@ -255,40 +239,9 @@ export function ProgressView({
               />
             ) : (
               <>
-                <Subtitle style={{ marginBottom: 18, fontSize: 12 }}>
+                <Subtitle style={{ margin: "16px 0 18px", fontSize: 13 }}>
                   Parhaat suoritukset 1–5 toiston välillä + arviot.
                 </Subtitle>
-                <div style={{ position: "relative", marginBottom: 20 }}>
-                  <input
-                    type="text"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Hae liikenimellä, esim. squat"
-                    style={{
-                      width: "100%", boxSizing: "border-box",
-                      padding: "10px 36px 10px 14px",
-                      borderRadius: "var(--r-md)",
-                      background: "var(--c-surface)",
-                      border: "none",
-                      color: "var(--c-text)",
-                      fontSize: 14,
-                      fontFamily: "inherit",
-                      outline: "none",
-                    }}
-                  />
-                  {query && (
-                    <button
-                      type="button"
-                      onClick={() => setQuery("")}
-                      aria-label="Tyhjennä haku"
-                      style={{
-                        position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)",
-                        background: "none", border: "none", cursor: "pointer",
-                        color: "var(--c-text-muted)", fontSize: 18, padding: 4, lineHeight: 1,
-                      }}
-                    >×</button>
-                  )}
-                </div>
                 {selId && (
                   <SurfaceCard style={{ padding: "14px 16px", marginBottom: 22 }}>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
@@ -366,10 +319,10 @@ export function ProgressView({
                     })}
                   </SurfaceCard>
                 )}
-                <SectionLabel style={{ marginBottom: 10 }}>
+                <SectionLabel style={{ padding: "0 8px", fontSize: 12, fontWeight: 800, letterSpacing: "1.4px" }}>
                   Parhaat liikkeet (e1RM)
                 </SectionLabel>
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 10 }}>
                   {rankedBests.length === 0 && (
                     <EmptyState
                       icon={Trophy}
@@ -387,20 +340,23 @@ export function ProgressView({
                     <button
                       key={exId}
                       onClick={() => setSelId(exId)}
+                      aria-pressed={selId === exId}
                       style={{
-                        ...surfaceCardStyle({ padding: "14px 16px" }),
-                        display: "flex", alignItems: "center", justifyContent: "space-between",
-                        ...(selId === exId && {
-                          background: "color-mix(in srgb, var(--c-pink) 18%, transparent)",
-                        }),
-                        cursor: "pointer", transition: "all 0.15s",
+                        ...surfaceCardStyle({ padding: "14px 20px" }),
+                        borderRadius: "var(--r-card)",
+                        minHeight: 72,
+                        display: "flex", alignItems: "center", gap: 12,
+                        ...(selId === exId && { background: "var(--c-pink-dim)" }),
+                        cursor: "pointer", transition: "background 150ms ease",
                         fontFamily: "inherit", color: "var(--c-text)", textAlign: "left",
                       }}
                     >
-                      <span style={{ fontWeight: 600, fontSize: 14 }}>{name}</span>
-                      <span style={{ fontWeight: 700, color: "var(--c-pink)", fontSize: 15 }}>
-                        {formatW(roundKg(e1rm))}{" "}
-                        <span style={{ fontSize: 11, color: "var(--c-text-muted)", fontWeight: 400 }}>kg</span>
+                      <span style={{ flex: 1, minWidth: 0, fontWeight: 600, fontSize: 18, textWrap: "pretty" }}>{name}</span>
+                      <span style={{ flexShrink: 0, display: "flex", alignItems: "baseline", gap: 5 }}>
+                        <span style={{ fontSize: 24, fontWeight: 800, fontVariantNumeric: "tabular-nums", color: "var(--c-pink)" }}>
+                          {formatW(roundKg(e1rm))}
+                        </span>
+                        <span style={{ fontSize: 14, fontWeight: 700, color: "var(--c-text-muted)" }}>kg</span>
                       </span>
                     </button>
                   ))}

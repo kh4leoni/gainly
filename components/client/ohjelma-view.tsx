@@ -11,7 +11,9 @@ import { StatusPill } from "@/components/ui/status";
 import { useLocalHasSets } from "@/lib/offline/reads";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ClipboardText } from "@phosphor-icons/react";
-import { Eyebrow, Subtitle, Caption } from "@/components/ui/typography";
+import { Subtitle, SectionLabel } from "@/components/ui/typography";
+import { AppHeader } from "@/components/client/app-header";
+import type { ReactNode } from "react";
 
 type WeekPane = {
   weekId: string;
@@ -92,7 +94,7 @@ function WeekChips({
       style={{
         display: "flex",
         gap: 8,
-        padding: "4px 20px 12px",
+        padding: "14px 12px 2px",
         overflowX: "auto",
         scrollbarWidth: "none",
         WebkitOverflowScrolling: "touch",
@@ -109,20 +111,20 @@ function WeekChips({
             onClick={() => onSelect(i)}
             aria-pressed={selected}
             style={{
-              flexShrink: 0,
-              padding: "8px 14px",
-              borderRadius: "var(--r-pill)",
+              flex: "0 0 auto",
+              height: 52,
+              padding: "0 22px",
+              borderRadius: 26,
               border: "none",
-              background: selected ? "color-mix(in srgb, var(--c-pink) 20%, transparent)" : "var(--c-surface)",
+              background: selected ? "var(--c-pink-dim)" : "var(--c-surface)",
               color: selected ? "var(--c-pink)" : "var(--c-text-muted)",
               fontFamily: "inherit",
-              fontSize: 12,
+              fontSize: 17,
               fontWeight: 700,
-              letterSpacing: "0.2px",
               cursor: "pointer",
               display: "inline-flex",
               alignItems: "center",
-              gap: 6,
+              gap: 8,
               transition: "background var(--d-fast) var(--ease-ios), color var(--d-fast) var(--ease-ios)",
             }}
           >
@@ -131,8 +133,8 @@ function WeekChips({
               <span
                 aria-hidden
                 style={{
-                  width: 6,
-                  height: 6,
+                  width: 7,
+                  height: 7,
                   borderRadius: "50%",
                   background: "var(--c-pink)",
                   display: "inline-block",
@@ -177,18 +179,23 @@ function DayRow({ day }: { day: ScheduleDay }) {
       onClick={() => router.push(`/client/workout/${day.id}`)}
       onKeyDown={(e) => { if (e.key === "Enter") router.push(`/client/workout/${day.id}`); }}
       className="ios-group-row"
+      style={{ padding: "18px 0", gap: 12 }}
     >
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontWeight: 600, fontSize: 13, color: "var(--c-text)" }}>
+      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 6 }}>
+        <div style={{
+          fontWeight: 700, fontSize: 17, lineHeight: 1.2, letterSpacing: "-0.2px",
+          textTransform: "uppercase", textWrap: "pretty",
+          color: done ? "var(--c-text-muted)" : "var(--c-text)",
+        }}>
           {day.program_days?.name ?? `Treeni ${day.program_days?.day_number ?? ""}`}
         </div>
         {exNames && (
-          <div style={{ fontSize: 11, color: "var(--c-text-muted)", marginTop: 3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          <div style={{ fontSize: 14, fontWeight: 600, color: "var(--c-text-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
             {exNames}
           </div>
         )}
       </div>
-      <StatusPill kind={done ? "done" : started ? "progress" : "pending"} compact />
+      <StatusPill kind={done ? "done" : started ? "progress" : "pending"} />
       {infoExercises.length > 0 && (
         <div onClick={(e) => e.stopPropagation()}>
           <ExerciseInfoDialog
@@ -199,7 +206,7 @@ function DayRow({ day }: { day: ScheduleDay }) {
                 type="button"
                 title="Katso harjoitteiden kuvaukset"
                 style={{
-                  width: 30, height: 30, borderRadius: "50%",
+                  width: 40, height: 40, borderRadius: "50%",
                   border: "none",
                   background: "var(--c-surface2)",
                   color: "var(--c-text-muted)",
@@ -221,7 +228,7 @@ function DayRow({ day }: { day: ScheduleDay }) {
   );
 }
 
-export function OhjelmaView({ clientId }: { clientId: string }) {
+export function OhjelmaView({ clientId, headerExtra }: { clientId: string; headerExtra?: ReactNode }) {
   const supabase = createClient();
 
   const schedule = useQuery({
@@ -254,61 +261,79 @@ export function OhjelmaView({ clientId }: { clientId: string }) {
   const current = weeks[currentIdx];
   const totalWorkouts = schedule.data?.length ?? 0;
 
+  const header = (
+    <AppHeader title="Ohjelma">
+      {headerExtra}
+      {current && (
+        <div style={{ paddingTop: 16, display: "flex", alignItems: "center", gap: 12 }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <SectionLabel style={{ fontSize: 12, fontWeight: 800, letterSpacing: "1.4px" }}>
+              {stripCopySuffix(current.blockName) || `Jakso ${current.blockNumber || "—"}`}
+            </SectionLabel>
+            <div style={{ marginTop: 6, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+              <span style={{ fontSize: 26, fontWeight: 800, letterSpacing: "-0.6px" }}>
+                {stripCopySuffix(current.weekName) || `Viikko ${current.weekNumber}`}
+              </span>
+              {current.isActive && (
+                <span style={{
+                  height: 28, padding: "0 12px", borderRadius: 14,
+                  display: "flex", alignItems: "center",
+                  background: "var(--c-pink-dim)", color: "var(--c-pink)",
+                  fontSize: 12, fontWeight: 800, letterSpacing: "0.8px",
+                  textTransform: "uppercase",
+                }}>
+                  Aktiivinen
+                </span>
+              )}
+            </div>
+          </div>
+          <div style={{ textAlign: "right", flexShrink: 0 }}>
+            <div style={{ fontSize: 13, fontWeight: 600, color: "var(--c-text-muted)" }}>
+              {weeks.length} vk · {totalWorkouts} treeniä
+            </div>
+            <div style={{ marginTop: 4, fontSize: 18, fontWeight: 800, fontVariantNumeric: "tabular-nums", color: "var(--c-text)" }}>
+              {currentIdx + 1} / {weeks.length}
+            </div>
+          </div>
+        </div>
+      )}
+      {current?.description && (
+        <Subtitle style={{ paddingTop: 10, fontSize: 14 }}>{current.description}</Subtitle>
+      )}
+    </AppHeader>
+  );
+
   if (schedule.isLoading) {
     return (
-      <div style={{ padding: "24px 20px" }}>
-        {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} style={{ height: 72, borderRadius: "var(--r-lg)", background: "var(--c-surface)", marginBottom: 12, opacity: 0.5 }} />
-        ))}
-      </div>
+      <>
+        <AppHeader title="Ohjelma">{headerExtra}</AppHeader>
+        <div style={{ padding: "14px 12px" }}>
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} style={{ height: 72, borderRadius: "var(--r-card)", background: "var(--c-surface)", marginBottom: 12, opacity: 0.5 }} />
+          ))}
+        </div>
+      </>
     );
   }
 
   if (weeks.length === 0 && orphans.length === 0) {
     return (
-      <div style={{ flex: 1, padding: "0 20px" }}>
-        <EmptyState
-          icon={ClipboardText}
-          title="Ei ohjelmaa vielä"
-          description="Valmentaja luo ohjelmasi pian. Tämä näkymä päivittyy automaattisesti."
-        />
-      </div>
+      <>
+        <AppHeader title="Ohjelma">{headerExtra}</AppHeader>
+        <div style={{ flex: 1, padding: "0 20px" }}>
+          <EmptyState
+            icon={ClipboardText}
+            title="Ei ohjelmaa vielä"
+            description="Valmentaja luo ohjelmasi pian. Tämä näkymä päivittyy automaattisesti."
+          />
+        </div>
+      </>
     );
   }
 
   return (
     <div style={{ flex: 1, padding: "0 0 24px" }}>
-      <div style={{ padding: "0 20px", marginBottom: 10, display: "flex", alignItems: "baseline", justifyContent: "flex-end" }}>
-        <Caption>{weeks.length} viikkoa · {totalWorkouts} treeniä</Caption>
-      </div>
-
-      {current && (
-        <div style={{ padding: "0 20px 12px" }}>
-          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
-            <Eyebrow tone="subtle" style={{ letterSpacing: "0.7px" }}>
-              {stripCopySuffix(current.blockName) || `Jakso ${current.blockNumber || "—"}`}
-            </Eyebrow>
-            <Caption>{currentIdx + 1} / {weeks.length}</Caption>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4 }}>
-            <div style={{ fontWeight: 800, fontSize: 18, color: "var(--c-text)", letterSpacing: "-0.3px" }}>
-              {stripCopySuffix(current.weekName) || `Viikko ${current.weekNumber}`}
-            </div>
-            {current.isActive && (
-              <span style={{
-                fontSize: 9, fontWeight: 700, padding: "2px 7px", borderRadius: "var(--r-xl)",
-                background: "var(--c-pink-dim)", color: "var(--c-pink)",
-                textTransform: "uppercase", letterSpacing: "0.7px",
-              }}>
-                Aktiivinen
-              </span>
-            )}
-          </div>
-          {current.description && (
-            <Subtitle style={{ marginTop: 4, fontSize: 12 }}>{current.description}</Subtitle>
-          )}
-        </div>
-      )}
+      {header}
 
       <WeekChips
         weeks={weeks}
@@ -318,8 +343,8 @@ export function OhjelmaView({ clientId }: { clientId: string }) {
       />
 
       {current && (
-        <div style={{ padding: "0 20px" }}>
-          <div className="ios-group">
+        <div style={{ padding: "0 12px" }}>
+          <div className="ios-group ios-group-flush" style={{ borderRadius: "var(--r-card-lg)", padding: "0 18px", margin: 0 }}>
             {current.days.map((day) => <DayRow key={day.id} day={day} />)}
           </div>
         </div>

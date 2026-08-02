@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { getThreads, getMessages } from "@/lib/queries/messages";
 import { markThreadReadAction, markMessagesReadById } from "@/lib/actions/messages";
 import { uuid, avatarHex, nameInitials } from "@/lib/utils";
+import { AppHeader } from "@/components/client/app-header";
 
 type Message = { id: string; thread_id: string; sender_id: string; content: string; created_at: string; read_at: string | null };
 type Profile = { id: string; full_name: string | null; avatar_url: string | null } | null;
@@ -323,78 +324,71 @@ export function MessagesView({ userId, initialThreadId, layout = "client" }: { u
   // ─── Client layout ───────────────────────────────────────────────────────────
   return (
     <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", overflow: "hidden", width: "100%" }}>
-      {/* Header */}
-      {otherProfile ? (
-        <div style={{
-          padding: "16px 20px",
-          borderBottom: "1px solid var(--c-border)",
-          display: "flex",
-          alignItems: "center",
-          gap: 12,
-          flexShrink: 0,
-          background: "var(--c-surface)",
-        }}>
+      {/* Header panel — the coach card is recessed into it, so the person
+          you're talking to reads as part of the view's identity. */}
+      <AppHeader title="Viestit" style={{ paddingBottom: 20 }}>
+        {otherProfile && (
           <div style={{
-            width: 44, height: 44, borderRadius: "50%",
-            background: "linear-gradient(135deg,var(--c-pink),color-mix(in srgb, var(--c-pink) 55%, #7c3aed))",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            fontSize: 14, fontWeight: 800, color: "#fff",
-            flexShrink: 0,
+            marginTop: 16,
+            display: "flex",
+            alignItems: "center",
+            gap: 14,
+            padding: "10px 12px",
+            borderRadius: "var(--r-card)",
+            background: "var(--c-sunken)",
           }}>
-            {nameInitials(otherProfile.full_name)}
-          </div>
-          <div style={{ minWidth: 0 }}>
-            <div style={{ fontWeight: 700, fontSize: 15, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-              {otherProfile.full_name ?? "Valmentaja"}
-            </div>
             <div style={{
-              fontSize: 12,
-              fontFamily: "var(--font-dancing)",
-              fontWeight: 700,
-              color: "var(--c-pink)",
-              marginTop: 1,
-              lineHeight: 1,
+              width: 52, height: 52, borderRadius: "50%",
+              background: "var(--c-cta-bg)",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              fontSize: 17, fontWeight: 800, color: "var(--c-cta-fg, #fff)",
+              flexShrink: 0,
             }}>
-              valmentaja
+              {nameInitials(otherProfile.full_name)}
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontWeight: 700, fontSize: 19, letterSpacing: "-0.2px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                {otherProfile.full_name ?? "Valmentaja"}
+              </div>
+              <div style={{ fontSize: 14, fontWeight: 600, color: "var(--c-pink)", marginTop: 2, lineHeight: 1 }}>
+                valmentaja
+              </div>
             </div>
           </div>
-        </div>
-      ) : (
-        <div style={{ padding: "16px 20px", borderBottom: "1px solid var(--c-border)", fontSize: 14, fontWeight: 700, flexShrink: 0, background: "var(--c-surface)" }}>
-          Viestit
-        </div>
-      )}
+        )}
 
-      {/* Thread selector (if multiple threads) */}
-      {(threads.data ?? []).length > 1 && (
-        <div style={{ display: "flex", gap: 8, padding: "10px 16px", borderBottom: "1px solid var(--c-border)", overflowX: "auto", flexShrink: 0 }}>
-          {(threads.data ?? []).map((t: any) => {
-            const other = (t.coach_id === userId ? t.client : t.coach) as Profile;
-            const active = t.id === threadId;
-            return (
-              <button
-                key={t.id}
-                onClick={() => setThreadId(t.id)}
-                style={{
-                  padding: "6px 14px",
-                  borderRadius: "var(--r-xl)",
-                  border: "none",
-                  background: active ? "color-mix(in srgb, var(--c-pink) 20%, transparent)" : "var(--c-surface)",
-                  color: active ? "var(--c-pink)" : "var(--c-text-muted)",
-                  fontSize: 12,
-                  fontWeight: active ? 700 : 400,
-                  cursor: "pointer",
-                  whiteSpace: "nowrap",
-                  fontFamily: "inherit",
-                  transition: "all 0.15s",
-                }}
-              >
-                {other?.full_name ?? "—"}
-              </button>
-            );
-          })}
-        </div>
-      )}
+        {/* Thread selector (only when the client has more than one coach) */}
+        {(threads.data ?? []).length > 1 && (
+          <div style={{ display: "flex", gap: 8, marginTop: 12, overflowX: "auto" }}>
+            {(threads.data ?? []).map((t: any) => {
+              const other = (t.coach_id === userId ? t.client : t.coach) as Profile;
+              const active = t.id === threadId;
+              return (
+                <button
+                  key={t.id}
+                  onClick={() => setThreadId(t.id)}
+                  style={{
+                    height: 40,
+                    padding: "0 16px",
+                    borderRadius: "var(--r-pill)",
+                    border: "none",
+                    background: active ? "var(--c-pink-dim)" : "var(--c-surface2)",
+                    color: active ? "var(--c-pink)" : "var(--c-text-muted)",
+                    fontSize: 14,
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    whiteSpace: "nowrap",
+                    fontFamily: "inherit",
+                    transition: "background 150ms ease, color 150ms ease",
+                  }}
+                >
+                  {other?.full_name ?? "—"}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </AppHeader>
 
       <ChatPane
         threadId={threadId}
@@ -494,14 +488,27 @@ function ChatPane({
     );
   }
 
-  const inputAreaStyle: React.CSSProperties = {
-    padding: isCoach ? "14px 20px" : "12px 16px",
-    borderTop: isCoach ? "1px solid hsl(var(--border))" : "1px solid var(--c-border)",
-    display: "flex",
-    gap: 10,
-    alignItems: "center",
-    background: isCoach ? "hsl(var(--card))" : "var(--c-surface)",
-  };
+  // Coach keeps a bordered toolbar; the client composer is a floating pill
+  // that rides just above the navbar, matching the other v6 bottom controls.
+  const inputAreaStyle: React.CSSProperties = isCoach
+    ? {
+        padding: "14px 20px",
+        borderTop: "1px solid hsl(var(--border))",
+        display: "flex",
+        gap: 10,
+        alignItems: "center",
+        background: "hsl(var(--card))",
+      }
+    : {
+        margin: "0 12px 10px",
+        padding: "8px 8px 8px 20px",
+        borderRadius: "var(--r-2xl)",
+        display: "flex",
+        gap: 10,
+        alignItems: "center",
+        background: "var(--c-surface)",
+        boxShadow: "0 4px 24px rgba(0,0,0,0.22)",
+      };
 
   // Last own message that the other party has marked as read. Used for the
   // single "Nähty"/check label at the bottom of the own thread, iMessage style.
@@ -580,22 +587,22 @@ function ChatPane({
                     )
                   )}
                   <div style={{
-                    maxWidth: "75%",
+                    maxWidth: isCoach ? "75%" : "86%",
                     background: isOwn
-                      ? (isCoach ? "hsl(var(--primary))" : "var(--c-pink)")
+                      ? (isCoach ? "hsl(var(--primary))" : "var(--c-cta-bg)")
                       : (isCoach ? "hsl(var(--card))" : "var(--c-surface2)"),
                     border: isOwn || !isCoach
                       ? "none"
                       : "1px solid hsl(var(--border))",
-                    // iOS-style asymmetric bubbles. Outer corner stays 18 only
-                    // on the FIRST and LAST message of a group; intermediate
-                    // bubbles use a smaller 6 to glue them visually.
-                    borderRadius: bubbleRadius(isOwn, !grouped, groupEnd),
-                    padding: isCoach ? "9px 14px" : "9px 13px",
-                    fontSize: 14,
+                    // Asymmetric bubbles pinched toward the tail. The client
+                    // app uses the larger v6 radii; coach keeps the tighter set.
+                    borderRadius: bubbleRadius(isOwn, !grouped, groupEnd, isCoach),
+                    padding: isCoach ? "9px 14px" : "16px 18px",
+                    fontSize: isCoach ? 14 : 16,
+                    fontWeight: isCoach ? 400 : 500,
                     lineHeight: 1.4,
                     color: isOwn
-                      ? (isCoach ? "hsl(var(--primary-foreground))" : "var(--c-pink-fg, #fff)")
+                      ? (isCoach ? "hsl(var(--primary-foreground))" : "var(--c-cta-fg, #fff)")
                       : (isCoach ? "hsl(var(--foreground))" : "var(--c-text)"),
                     boxShadow: isOwn
                       ? (isCoach ? "0 2px 12px color-mix(in srgb, hsl(var(--primary)) 25%, transparent)" : "0 1px 8px var(--c-pink-glow)")
@@ -648,8 +655,6 @@ function ChatPane({
         ...inputAreaStyle,
         flexShrink: 0,
         alignItems: "flex-end",
-        // iOS keyboard / home-indicator safe-area on the client shell
-        paddingBottom: isCoach ? inputAreaStyle.padding?.toString().split(" ")[0] : `calc(env(safe-area-inset-bottom, 0px) + 12px)`,
       }}>
         <Composer
           value={content}
@@ -665,10 +670,10 @@ function ChatPane({
 // Asymmetric corners: bubble is "pinched" toward its tail (right for own,
 // left for other) on the first / last bubble of a group, and softens to a
 // uniform medium radius for intermediate bubbles.
-function bubbleRadius(isOwn: boolean, isGroupStart: boolean, isGroupEnd: boolean): string {
-  const big = 18;
-  const small = 6;
-  const tail = 4;
+function bubbleRadius(isOwn: boolean, isGroupStart: boolean, isGroupEnd: boolean, isCoach = false): string {
+  const big = isCoach ? 18 : 26;
+  const small = isCoach ? 6 : 10;
+  const tail = isCoach ? 4 : 8;
   if (isOwn) {
     const tr = isGroupStart ? big : small;
     const br = isGroupEnd ? tail : small;
@@ -756,38 +761,35 @@ function Composer({
         placeholder="Kirjoita viesti…"
         style={{
           flex: 1,
-          minHeight: 38,
+          minWidth: 0,
+          minHeight: isCoach ? 38 : 52,
           maxHeight: 120,
           resize: "none",
-          background: isCoach ? "hsl(var(--background))" : "var(--c-surface2)",
+          background: isCoach ? "hsl(var(--background))" : "transparent",
           border: isCoach ? "1.5px solid hsl(var(--border))" : "none",
           borderRadius: 20,
-          padding: "9px 14px",
+          padding: isCoach ? "9px 14px" : "16px 0",
           color: isCoach ? "hsl(var(--foreground))" : "var(--c-text)",
-          fontSize: 14,
+          fontSize: isCoach ? 14 : 16,
+          fontWeight: isCoach ? 400 : 600,
           lineHeight: 1.35,
           outline: "none",
           fontFamily: "inherit",
           transition: "border-color 0.2s, box-shadow 0.2s",
           overflowY: "auto",
         }}
-        // The client composer is borderless, so focus reads as a filled tint;
-        // the coach one keeps its outline + ring.
+        // The coach field is its own bordered input, so focus reads as an
+        // outline + ring. The client textarea sits inside the composer pill —
+        // the pill is the field, so it takes no focus treatment of its own.
         onFocus={(e) => {
-          if (isCoach) {
-            e.target.style.borderColor = "hsl(var(--primary))";
-            e.target.style.boxShadow = "0 0 0 3px color-mix(in srgb, hsl(var(--primary)) 12%, transparent)";
-          } else {
-            e.target.style.background = "color-mix(in srgb, var(--c-pink) 14%, var(--c-surface2))";
-          }
+          if (!isCoach) return;
+          e.target.style.borderColor = "hsl(var(--primary))";
+          e.target.style.boxShadow = "0 0 0 3px color-mix(in srgb, hsl(var(--primary)) 12%, transparent)";
         }}
         onBlur={(e) => {
-          if (isCoach) {
-            e.target.style.borderColor = "hsl(var(--border))";
-            e.target.style.boxShadow = "none";
-          } else {
-            e.target.style.background = "var(--c-surface2)";
-          }
+          if (!isCoach) return;
+          e.target.style.borderColor = "hsl(var(--border))";
+          e.target.style.boxShadow = "none";
         }}
       />
       <button
@@ -796,23 +798,23 @@ function Composer({
         disabled={!trimmed}
         aria-label="Lähetä viesti"
         style={{
-          width: 38,
-          height: 38,
+          width: isCoach ? 38 : 52,
+          height: isCoach ? 38 : 52,
           borderRadius: "50%",
-          background: trimmed ? (isCoach ? "hsl(var(--primary))" : "var(--c-pink)") : (isCoach ? "hsl(var(--muted))" : "var(--c-surface3)"),
+          background: trimmed ? (isCoach ? "hsl(var(--primary))" : "var(--c-cta-bg)") : (isCoach ? "hsl(var(--muted))" : "var(--c-surface3)"),
           border: "none",
           cursor: trimmed ? "pointer" : "default",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          color: isCoach ? "hsl(var(--primary-foreground))" : "var(--c-pink-fg, #fff)",
+          color: isCoach ? "hsl(var(--primary-foreground))" : "var(--c-cta-fg, #fff)",
           flexShrink: 0,
-          boxShadow: trimmed ? (isCoach ? "0 2px 10px color-mix(in srgb, hsl(var(--primary)) 40%, transparent)" : "0 2px 10px var(--c-pink-glow)") : "none",
+          boxShadow: trimmed ? (isCoach ? "0 2px 10px color-mix(in srgb, hsl(var(--primary)) 40%, transparent)" : "0 2px 10px var(--c-cta-glow)") : "none",
           transition: "background 0.15s, opacity 0.15s, transform 0.1s",
           opacity: trimmed ? 1 : 0.45,
         }}
       >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+        <svg width={isCoach ? 16 : 20} height={isCoach ? 16 : 20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
           <path d="M5 12l14-7-7 14-2-5-5-2z" />
         </svg>
       </button>

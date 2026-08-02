@@ -91,13 +91,13 @@ export async function getNextWorkout(supabase: DB, clientId: string): Promise<To
   return (activeWeekWorkouts[0] ?? null) as unknown as TodayWorkout | null;
 }
 
-export type ScheduledWorkoutFull = TodayWorkout & { client_id: string };
+export type ScheduledWorkoutFull = TodayWorkout & { client_id: string; scheduled_date: string | null };
 
 export async function getScheduledWorkout(supabase: DB, id: string): Promise<ScheduledWorkoutFull> {
   const { data, error } = await supabase
     .from("scheduled_workouts")
     .select(`
-      id, status, completed_at, client_id,
+      id, status, completed_at, client_id, scheduled_date,
       program_days (
         id, day_number, name, description,
         program_weeks ( week_number, description ),

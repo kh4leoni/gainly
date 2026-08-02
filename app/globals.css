@@ -30,6 +30,10 @@
   --d-fast: 180ms;
   --d-base: 240ms;
   --d-slow: 400ms;
+  /* Header collapse — its own knob because it is the one transition that
+     touches layout, so its cost scales with how long it runs. */
+  --d-header: 260ms;
+  --ease-header: cubic-bezier(0.22, 1, 0.36, 1);
 }
 @media (prefers-color-scheme: light) {
   :root { --c-toggle-off: rgba(120, 120, 128, 0.16); }
@@ -71,6 +75,10 @@ html.light .client-app {
   --c-pink-dim: linear-gradient(120deg, rgba(79,70,229,0.14) 0%, rgba(124,58,237,0.12) 30%, rgba(192,38,211,0.10) 55%, rgba(219,39,119,0.12) 78%, rgba(225,29,72,0.12) 100%);
   --c-pink-glow: rgba(192, 38, 211, 0.30);
   --c-pink-fg: #ffffff;
+  /* v6 surfaces — inverted ramp: sunken is a recessed grey, the opened
+     accordion lifts toward white instead of away from black. */
+  --c-sunken: #e2dfea;
+  --c-surface-open: #f7f6fb;
   color: var(--c-text);
   background: var(--c-bg);
   color-scheme: light;
@@ -120,10 +128,10 @@ html.light body:has(.client-app) { background: #eeecf3; }
   /* Treat the iOS home-indicator strip as half-usable: nav content sits
      inside it rather than fully above it, so the bar visually hugs the
      bottom edge instead of floating ~34px above on iPhone 14+. Subtract
-     12px from the safe inset (clamped to 0 for non-notch devices) and
-     add the bar's own 52px content height. */
-  --client-nav-inset: calc(max(env(safe-area-inset-bottom, 0px) - 12px, 0px) + 52px);
-  --client-nav-fade-height: 44px;
+     12px from the safe inset (clamped to 0 for non-notch devices), then
+     add the floating navbar's own box: 56px item + 2×8px padding + the
+     14px gap under it. */
+  --client-nav-inset: calc(max(env(safe-area-inset-bottom, 0px) - 12px, 0px) + 86px);
   /* ── iOS shape system (iOS 26 Liquid Glass scale) ──
      iOS uses ~17.5% ratio (10/57) for continuous corners. Without browser
      squircle support, fixed pixel radii must be larger to visually match. */
@@ -135,6 +143,23 @@ html.light body:has(.client-app) { background: #eeecf3; }
   --r-2xl: 36px;
   --r-pill: 9999px;
   --r-circle: 50%;
+  /* ── Mobile UI v6 (design_handoff_gainly_ui) ──
+     Surfaces below and above the card plane, plus the shapes and touch
+     sizes the handoff specifies. Every value is derived from the token
+     ramp above, so light mode and co-brand recolour for free. */
+  --c-sunken: #0c0c10;        /* inset field / value box — sits *under* the card */
+  --c-surface-open: #1c1c22;  /* expanded accordion card, one step above --c-surface */
+  --r-panel: 34px;            /* header panel bottom corners */
+  --r-card: 26px;             /* v6 content card */
+  --r-card-lg: 28px;          /* v6 accordion / list card */
+  --r-inset: 20px;            /* inset value box inside a set card */
+  /* Touch targets */
+  --h-tap: 44px;      /* absolute minimum */
+  --h-ctrl: 46px;     /* secondary pill button, chevron button */
+  --h-field: 56px;    /* search field, segmented row */
+  --h-action: 58px;   /* full-width action button */
+  --h-cta: 62px;      /* primary "Aloita treeni" */
+  --h-nav-item: 56px; /* floating navbar item */
   color: var(--c-text);
   background: var(--c-bg);
   font-family: var(--font-sans), system-ui, sans-serif;
@@ -216,6 +241,18 @@ html.light .client-app {
   --r-2xl: 36px;
   --r-pill: 9999px;
   --r-circle: 50%;
+  --c-sunken: #0c0c10;
+  --c-surface-open: #1c1c22;
+  --r-panel: 34px;
+  --r-card: 26px;
+  --r-card-lg: 28px;
+  --r-inset: 20px;
+  --h-tap: 44px;
+  --h-ctrl: 46px;
+  --h-field: 56px;
+  --h-action: 58px;
+  --h-cta: 62px;
+  --h-nav-item: 56px;
   color-scheme: dark;
   color: var(--c-text);
 }
@@ -237,6 +274,8 @@ html.light .client-themed {
   --c-pink-dim: linear-gradient(120deg, rgba(79,70,229,0.14) 0%, rgba(124,58,237,0.12) 30%, rgba(192,38,211,0.10) 55%, rgba(219,39,119,0.12) 78%, rgba(225,29,72,0.12) 100%);
   --c-pink-glow: rgba(192, 38, 211, 0.30);
   --c-pink-fg: #ffffff;
+  --c-sunken: #e2dfea;
+  --c-surface-open: #f7f6fb;
   color-scheme: light;
 }
 /* ── Co-brand accent (Gainly × coach): switch neutral to the coach's
@@ -719,6 +758,9 @@ html.light [role="dialog"].client-themed {
   background: var(--c-border);
   pointer-events: none;
 }
+/* Flush variant — the group carries the horizontal padding itself, so the
+   separator spans the full row instead of insetting a second time. */
+.ios-group-flush .ios-group-row + .ios-group-row::before { left: 0; right: 0; }
 .ios-group-row:active {
   background: var(--c-surface2);
 }
@@ -761,128 +803,137 @@ html.light [role="dialog"].client-themed {
   background: var(--c-border-hover);
 }
 
-/* ── Bottom nav with progressive fade: translucent top, solid bottom ────── */
-.client-fade-nav {
-  background: linear-gradient(
-    to bottom,
-    rgba(var(--c-bg-rgb), 0.40) 0%,
-    rgba(var(--c-bg-rgb), 0.80) 20%,
-    rgba(var(--c-bg-rgb), 0.97) 50%,
-    rgba(var(--c-bg-rgb), 1) 75%,
-    rgba(var(--c-bg-rgb), 1) 100%
-  );
-}
-/* Large page title — defaults visible; fades up + out once the shell
-   gets .client-shell-scrolled. Transition is time-based (240ms) so the
-   handoff always completes even if the user stops the scroll right at
-   the threshold. */
-.page-title-large {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 380ms var(--ease-ios),
-    transform 380ms var(--ease-ios);
-  will-change: opacity, transform;
-  /* Safety clamp: a long workout name may wrap freely, but stops at five
-     lines — past that it would push the whole page down. Ellipsis, then stop. */
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 5;
-  line-clamp: 5;
-  overflow: hidden;
-  /* Never split a word ("Penkkipun-nerrus"): wrap at spaces only and let
-     PageTitle step the font size down until the longest word fits. */
-  overflow-wrap: normal;
-  word-break: keep-all;
-  hyphens: none;
-}
-.client-shell-scrolled .page-title-large {
-  opacity: 0;
-  transform: translate3d(0, -6px, 0);
-}
-
-/* Top compact title bar — hidden by default, slides up + in when
-   .client-shell-scrolled is set. Mirror of the bottom nav: solid at
-   top, fades to transparent below so content can scroll under it. */
-.client-compact-title {
+/* ── Floating bottom stack: sync pill, view slot, navbar ─────────────────
+   One scrim under all three so content fades out behind them instead of
+   running under a hard edge. The stack extends 2px past the viewport
+   bottom (matched by extra padding) so iOS sub-pixel rounding never
+   leaves a 1px transparent strip over the home-indicator area. */
+.client-bottom-stack {
   position: absolute;
-  top: 0;
   left: 0;
   right: 0;
-  /* Centred, with a symmetric reserve so a long title can never slide under
-     the floating profile pill. The pill collapses to avatar + gear while
-     scrolled (see .client-pill-name), so 76px is enough on both sides. */
-  padding: env(safe-area-inset-top, 0px) 76px 0;
-  height: calc(env(safe-area-inset-top, 0px) + 44px);
+  bottom: -2px;
+  z-index: 60;
+  padding: 0 12px calc(max(env(safe-area-inset-bottom, 0px) - 12px, 0px) + 16px);
+  background: linear-gradient(
+    to top,
+    rgba(var(--c-bg-rgb), 1) 62%,
+    rgba(var(--c-bg-rgb), 0) 100%
+  );
+  pointer-events: none;
+}
+/* Re-enable pointer events on the controls themselves — the scrim above
+   the navbar must stay click-through so content underneath is reachable. */
+.client-bottom-stack > * { pointer-events: auto; }
+
+/* ── Header panel ─ sticky, eases into its compact state ──────────────
+   The state flips on the first scrolled pixel, so there is no dead band to
+   get stuck in. Exactly ONE transitioned property touches layout — the
+   secondary block collapsing — because that is the real height change.
+   Everything else is transform or paint. Do not add padding, font-size,
+   width or height transitions here: with the panel in flow, each one
+   re-lays-out the whole list underneath on every frame. */
+.app-header-panel {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  transition: box-shadow var(--d-header) var(--ease-header);
+}
+.client-shell-scrolled .app-header-panel {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+}
+/* Fixed-height title row: the row never resizes, so scaling what is inside
+   it costs no layout at all. */
+.app-header-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+}
+.app-header-title {
+  font-size: 34px;
+  letter-spacing: -1px;
+  transform-origin: left center;
+  transition: transform var(--d-header) var(--ease-header);
+}
+/* 20/34 by default. Views whose title is already compact (the workout header
+   runs weekday + day name at 15/21) override --header-title-scale so they do
+   not shrink into illegibility. */
+.client-shell-scrolled .app-header-title {
+  transform: scale(var(--header-title-scale, 0.588));
+}
+
+/* Everything below the title row. The one transition allowed to touch layout. */
+.app-header-secondary {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows var(--d-header) var(--ease-header),
+    opacity var(--d-header) var(--ease-header);
+}
+.app-header-secondary > * { overflow: hidden; min-height: 0; }
+.client-shell-scrolled .app-header-secondary {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Profile pill shrinks with the title, scaled from its right edge so it stays
+   pinned to the panel trailing margin. */
+/* Scoped under .client-app to outrank the global `.client-app button` press
+   transition (0,1,1), which would otherwise clamp the collapse to its own
+   140ms and desync the pill from the title. */
+.client-app .client-pill {
+  height: 46px;
+  transform-origin: right center;
+  transition: transform var(--d-header) var(--ease-header), background 150ms ease;
+}
+.client-app .client-shell-scrolled .client-pill,
+.client-shell-scrolled .client-pill { transform: scale(0.82); }
+/* The global press feedback sets scale(0.96); compose it with the collapse
+   so tapping the compact pill shrinks it instead of snapping it larger. */
+.client-app .client-shell-scrolled .client-pill:not(:disabled):active {
+  transform: scale(0.82) scale(0.96);
+}
+.client-pill-name { overflow: hidden; white-space: nowrap; }
+.client-pill-avatar,
+.client-pill-gear { width: 32px; height: 32px; }
+
+.client-navbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  border-radius: var(--r-2xl);
+  background: var(--c-surface);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.22);
+}
+.client-navbar-item {
+  flex: 1;
+  min-width: 0;
+  height: var(--h-nav-item);
+  border-radius: calc(var(--h-nav-item) / 2);
+  border: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 30;
-  opacity: 0;
-  transform: translate3d(0, 6px, 0);
-  pointer-events: none;
-  will-change: opacity, transform;
-  transition:
-    opacity 380ms var(--ease-ios),
-    transform 380ms var(--ease-ios);
-  background: linear-gradient(
-    to bottom,
-    rgba(var(--c-bg-rgb), 1) 0%,
-    rgba(var(--c-bg-rgb), 1) calc(env(safe-area-inset-top, 0px) + 5px),
-    rgba(var(--c-bg-rgb), 0.92) calc(env(safe-area-inset-top, 0px) + 18px),
-    rgba(var(--c-bg-rgb), 0.60) calc(env(safe-area-inset-top, 0px) + 32px),
-    rgba(var(--c-bg-rgb), 0) 100%
-  );
-}
-.client-shell-scrolled .client-compact-title {
-  opacity: 1;
-  transform: none;
-}
-
-/* Profile pill first name — collapses away exactly when the compact title
-   appears, so the centred title gets the width back. The pill is absolutely
-   positioned, so this reflows nothing but itself. */
-.client-pill-name {
-  max-width: 80px;
-  opacity: 1;
-  transition:
-    max-width 380ms var(--ease-ios),
-    opacity 240ms var(--ease-ios),
-    margin-left 380ms var(--ease-ios);
-}
-.client-shell-scrolled .client-pill-name {
-  max-width: 0;
-  opacity: 0;
-  margin-left: -6px;
-}
-.client-compact-title-text {
-  margin: 0;
-  min-width: 0;
-  max-width: 100%;
+  gap: 8px;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.2px;
-  color: var(--c-text);
-  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  background: transparent;
+  color: var(--c-text-muted);
+  /* Width is the only thing that animates on tab change — the fill and
+     label cross-fade under it, so the pill grows rather than jumps. */
+  transition:
+    flex-grow var(--d-base) var(--ease-ios),
+    background var(--d-fast) var(--ease-ios),
+    color var(--d-fast) var(--ease-ios);
 }
-/* Soft lead-in fade just above the nav — content doesn't slam straight
-   into the 40% gradient edge. */
-.client-fade-nav::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 100%;
-  height: 14px;
-  background: linear-gradient(
-    to bottom,
-    rgba(var(--c-bg-rgb), 0) 0%,
-    rgba(var(--c-bg-rgb), 0.40) 100%
-  );
-  pointer-events: none;
+.client-navbar-item[data-active="1"] {
+  flex-grow: 2;
+  background: var(--c-cta-bg);
+  color: var(--c-cta-fg, #fff);
 }
 
 /* ── App splash — animated Gainly logo on client app open ─────────────────── */
