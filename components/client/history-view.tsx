@@ -12,7 +12,9 @@ import { stripCopySuffix } from "@/lib/utils";
 import { StatusPill, STATUS } from "@/components/ui/status";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Barbell } from "@phosphor-icons/react";
-import { Subtitle, SectionLabel } from "@/components/ui/typography";
+import { SectionLabel } from "@/components/ui/typography";
+import { AppHeader } from "@/components/client/app-header";
+import { FilterPills, SearchField } from "@/components/client/header-controls";
 
 function groupSetsByExercise(sets: PastWorkout["workout_logs"][number]["set_logs"]) {
   const order: string[] = [];
@@ -111,45 +113,56 @@ function WorkoutCard({ w, showContext = false }: { w: PastWorkout; showContext?:
     <div style={{
       background: "var(--c-surface)",
       border: "none",
-      borderRadius: "var(--r-md)",
+      borderRadius: "var(--r-card)",
       overflow: "hidden",
     }}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         style={{
-          width: "100%", textAlign: "left", padding: "12px 14px",
+          width: "100%", textAlign: "left", padding: "18px 20px",
           background: "none", border: "none", cursor: "pointer", fontFamily: "inherit",
-          display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12,
+          display: "flex", alignItems: "flex-start", gap: 12,
         }}
       >
-        <div style={{ minWidth: 0 }}>
+        <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 6 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <span style={{ fontSize: 14, fontWeight: 700, color: "var(--c-text)" }}>{dateStr}</span>
+            <span style={{ fontSize: 15, fontWeight: 800, color: "var(--c-pink)" }}>{dateStr}</span>
             {unsynced && <SyncBadge synced={false} size={11} />}
           </div>
-          <div style={{ fontSize: 13, color: "var(--c-text)", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          <div style={{
+            fontSize: 18, lineHeight: 1.2, fontWeight: 700, letterSpacing: "-0.2px",
+            textTransform: "uppercase", textWrap: "pretty", color: "var(--c-text)",
+          }}>
             {w.program_days?.name ?? "Treeni"}
           </div>
           {context && (
-            <div style={{ fontSize: 11, color: "var(--c-text-subtle)", marginTop: 3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            <div style={{ fontSize: 13, color: "var(--c-text-subtle)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {context}
             </div>
           )}
           {exNames.length > 0 && (
-            <div style={{ fontSize: 11, color: "var(--c-text-muted)", marginTop: 3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            <div style={{ fontSize: 14, fontWeight: 600, color: "var(--c-text-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {exNames.join(" · ")}
             </div>
           )}
         </div>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--c-text-muted)" strokeWidth="2" strokeLinecap="round"
-          style={{ flexShrink: 0, transform: open ? "rotate(180deg)" : "none", transition: "transform 0.2s" }}>
-          <polyline points="6 9 12 15 18 9"/>
-        </svg>
+        <span style={{
+          width: 40, height: 40, flexShrink: 0, borderRadius: "50%",
+          background: "var(--c-surface2)",
+          display: "flex", alignItems: "center", justifyContent: "center",
+          color: "var(--c-text-muted)",
+          transform: open ? "rotate(180deg)" : "none",
+          transition: "transform var(--d-base) var(--ease-ios)",
+        }}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </span>
       </button>
 
       <Collapse open={open}>
-        <div style={{ borderTop: "1px solid var(--c-border)", padding: "12px 14px 14px" }}>
+        <div style={{ padding: "0 20px 18px" }}>
           {wl?.notes && (
             <div style={{
               background: "color-mix(in srgb, var(--c-pink) 12%, transparent)", border: "none",
@@ -163,10 +176,10 @@ function WorkoutCard({ w, showContext = false }: { w: PastWorkout; showContext?:
           )}
 
           {grouped.length > 0 ? (
-            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {grouped.map(({ name, sets }) => (
-                <div key={name}>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: "var(--c-text-muted)", textTransform: "uppercase", letterSpacing: "0.6px", marginBottom: 6 }}>
+                <div key={name} style={{ borderRadius: "var(--r-inset)", background: "var(--c-sunken)", padding: "14px 16px" }}>
+                  <div style={{ fontSize: 16, fontWeight: 600, color: "var(--c-text)", marginBottom: 8 }}>
                     {name}
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
@@ -191,10 +204,11 @@ function WorkoutCard({ w, showContext = false }: { w: PastWorkout; showContext?:
           <Link
             href={`/client/workout/${w.id}`}
             style={{
-              display: "block", marginTop: 14, textAlign: "center",
-              padding: "9px 16px", borderRadius: "var(--r-md)",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              marginTop: 12, height: "var(--h-ctrl)",
+              borderRadius: "var(--r-pill)",
               background: "var(--c-surface2)", border: "none",
-              fontSize: 13, fontWeight: 600, color: "var(--c-text-muted)",
+              fontSize: 15, fontWeight: 600, color: "var(--c-text-muted)",
               textDecoration: "none",
             }}
           >
@@ -477,72 +491,22 @@ export function HistoryView({ clientId }: { clientId: string }) {
 
   return (
     <div style={{ flex: 1 }}>
-      <div style={{ padding: "8px 16px 32px" }}>
-      <Subtitle style={{ marginBottom: 12 }}>Tehdyt treenit</Subtitle>
-
       {/* Time is the default axis; the program tree stays available for people
-          who think in blocks and weeks. Hidden while searching — search has its
-          own flat, exercise-first shape. */}
-      {!searching && (
-        <div style={{ display: "flex", gap: 6, marginBottom: 14 }}>
-          {VIEWS.map((v) => {
-            const active = view === v.id;
-            return (
-              <button
-                key={v.id}
-                type="button"
-                onClick={() => setView(v.id)}
-                aria-pressed={active}
-                style={{
-                  padding: "6px 14px",
-                  borderRadius: "var(--r-pill)",
-                  border: "none",
-                  background: active ? "color-mix(in srgb, var(--c-pink) 20%, transparent)" : "var(--c-surface2)",
-                  color: active ? "var(--c-pink)" : "var(--c-text-muted)",
-                  fontSize: 12, fontWeight: 700, fontFamily: "inherit",
-                  cursor: "pointer", whiteSpace: "nowrap",
-                  transition: "background 150ms ease, color 150ms ease",
-                }}
-              >
-                {v.label}
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      <div style={{ position: "relative", marginBottom: 20 }}>
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Hae liikenimellä, esim. squat"
-          style={{
-            width: "100%", boxSizing: "border-box",
-            padding: "10px 36px 10px 14px",
-            borderRadius: "var(--r-md)",
-            background: "var(--c-surface)",
-            border: "none",
-            color: "var(--c-text)",
-            fontSize: 14,
-            fontFamily: "inherit",
-            outline: "none",
-          }}
-        />
-        {query && (
-          <button
-            type="button"
-            onClick={() => setQuery("")}
-            aria-label="Tyhjennä haku"
-            style={{
-              position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)",
-              background: "none", border: "none", cursor: "pointer",
-              color: "var(--c-text-muted)", fontSize: 18, padding: 4, lineHeight: 1,
-            }}
-          >×</button>
+          who think in blocks and weeks. The filter is hidden while searching —
+          search has its own flat, exercise-first shape. */}
+      <AppHeader title="Historia">
+        {!searching && (
+          <FilterPills
+            options={VIEWS.map((v) => ({ value: v.id, label: v.label }))}
+            value={view}
+            onChange={setView}
+            style={{ marginTop: 18 }}
+          />
         )}
-      </div>
+        <SearchField value={query} onChange={setQuery} style={{ marginTop: 14 }} />
+      </AppHeader>
 
+      <div style={{ padding: "16px 12px 32px" }}>
       {isLoading && (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {[0, 1, 2].map((i) => (

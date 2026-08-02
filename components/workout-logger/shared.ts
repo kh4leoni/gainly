@@ -1,6 +1,6 @@
-// Shared, UI-free logger primitives. Consumed by both the classic table logger
-// (workout-logger.tsx) and the focus logger (focus-logger.tsx) so the two views
-// can never drift on how a prescription is read or a value is parsed.
+// Shared, UI-free logger primitives. Consumed by the logger shell
+// (workout-logger.tsx) and the exercise card (lifting-block.tsx) so the two can
+// never drift on how a prescription is read or a value is parsed.
 
 // ── RPE ───────────────────────────────────────────────────────────────────────
 // Stored as numeric. "<6" is stored as 5 so the DB formula (coalesce rpe,10)

@@ -3,11 +3,15 @@
 import { useState } from "react";
 import { OhjelmaView } from "@/components/client/ohjelma-view";
 import { ClientMealPlanView } from "@/components/client/meal-plan-view";
+import { AppHeader } from "@/components/client/app-header";
+import { Segmented } from "@/components/client/header-controls";
 import type { MealPlanFull } from "@/lib/queries/meals";
 
-const TABS = ["treeni", "ruoka"] as const;
-type Tab = (typeof TABS)[number];
-const TAB_LABEL: Record<Tab, string> = { treeni: "Treeni", ruoka: "Ruokavalio" };
+const TABS = [
+  { value: "treeni", label: "Treeni" },
+  { value: "ruoka",  label: "Ruokavalio" },
+] as const;
+type Tab = (typeof TABS)[number]["value"];
 
 export function OhjelmaTabs({
   clientId,
@@ -18,37 +22,23 @@ export function OhjelmaTabs({
 }) {
   const [tab, setTab] = useState<Tab>("treeni");
 
-  const segStyle = (active: boolean): React.CSSProperties => ({
-    flex: 1,
-    padding: "7px 0",
-    borderRadius: "var(--r-sm)",
-    border: "none",
-    background: active ? "var(--c-surface)" : "transparent",
-    fontWeight: 600,
-    fontSize: 13,
-    cursor: "pointer",
-    color: active ? "var(--c-text)" : "var(--c-text-muted)",
-    transition: "all 0.15s",
-    boxShadow: active ? "0 1px 4px rgba(0,0,0,0.12)" : "none",
-    fontFamily: "inherit",
-  });
+  // The header panel belongs to whichever view is showing, because the
+  // training tab appends its own block/week summary under this control.
+  // Passing the node down keeps tab state here without splitting the panel
+  // across two components.
+  const tabsControl = (
+    <Segmented options={TABS} value={tab} onChange={setTab} style={{ marginTop: 18 }} />
+  );
 
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", minHeight: 0 }}>
-      <div style={{ padding: "8px 20px 4px" }}>
-        <div style={{ display: "flex", background: "var(--c-surface2)", borderRadius: "var(--r-md)", padding: 3 }}>
-          {TABS.map((t) => (
-            <button key={t} style={segStyle(tab === t)} onClick={() => setTab(t)}>
-              {TAB_LABEL[t]}
-            </button>
-          ))}
-        </div>
-      </div>
-
       {tab === "treeni" ? (
-        <OhjelmaView clientId={clientId} />
+        <OhjelmaView clientId={clientId} headerExtra={tabsControl} />
       ) : (
-        <ClientMealPlanView plan={mealPlan} />
+        <>
+          <AppHeader title="Ohjelma">{tabsControl}</AppHeader>
+          <ClientMealPlanView plan={mealPlan} />
+        </>
       )}
     </div>
   );

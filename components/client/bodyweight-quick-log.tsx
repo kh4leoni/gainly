@@ -86,29 +86,29 @@ export function BodyweightQuickLog({
       style={{
         background: "var(--c-surface)",
         border: "none",
-        borderRadius: "var(--r-xl)",
-        padding: "16px 18px 18px",
+        borderRadius: "var(--r-card)",
+        padding: 18,
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <Scales size={15} color="var(--c-text-muted)" weight="regular" />
           <span style={{
-            fontSize: 10,
-            fontWeight: 700,
+            fontSize: 12,
+            fontWeight: 800,
             color: "var(--c-text-muted)",
-            letterSpacing: "1.2px",
+            letterSpacing: "1.4px",
             textTransform: "uppercase",
           }}>
             Paino
           </span>
         </div>
-        <span style={{ fontSize: 11, color: "var(--c-text-subtle)" }}>
-          {howLongAgo(savedAt)}
+        <span style={{ fontSize: 13, fontWeight: 600, color: "var(--c-text-subtle)" }}>
+          {dirty ? "Tallentamatta" : howLongAgo(savedAt)}
         </span>
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14 }}>
+      <div style={{ marginTop: 14, display: "flex", alignItems: "center", gap: 12 }}>
         <button
           type="button"
           aria-label="Vähennä 100 g"
@@ -116,7 +116,7 @@ export function BodyweightQuickLog({
           disabled={pending}
           className="bw-quick-step"
           style={{
-            width: 44, height: 44, borderRadius: "50%",
+            width: 72, height: 72, borderRadius: "50%",
             border: "none",
             background: "var(--c-surface2)",
             color: "var(--c-text)",
@@ -126,24 +126,25 @@ export function BodyweightQuickLog({
             transition: "background 150ms ease, transform 120ms ease",
           }}
         >
-          <Minus size={18} weight="bold" />
+          <Minus size={26} weight="bold" />
         </button>
 
-        <div ref={popRef} style={{ display: "flex", alignItems: "baseline", gap: 4, lineHeight: 1 }}>
+        <div ref={popRef} style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "baseline", justifyContent: "center", gap: 6, lineHeight: 1 }}>
           <span
             key={pulse}
             className="bw-quick-value"
             style={{
-              fontSize: 40,
+              fontSize: 48,
               fontWeight: 800,
-              letterSpacing: "-1.6px",
+              letterSpacing: "-2px",
+              fontVariantNumeric: "tabular-nums",
               color: dirty ? "var(--c-pink)" : "var(--c-text)",
               transition: "color 200ms ease",
             }}
           >
             {formatKg(value)}
           </span>
-          <span style={{ fontSize: 14, fontWeight: 600, color: "var(--c-text-muted)" }}>kg</span>
+          <span style={{ fontSize: 18, fontWeight: 700, color: "var(--c-text-muted)" }}>kg</span>
         </div>
 
         <button
@@ -153,7 +154,7 @@ export function BodyweightQuickLog({
           disabled={pending}
           className="bw-quick-step"
           style={{
-            width: 44, height: 44, borderRadius: "50%",
+            width: 72, height: 72, borderRadius: "50%",
             border: "none",
             background: "var(--c-surface2)",
             color: "var(--c-text)",
@@ -163,7 +164,7 @@ export function BodyweightQuickLog({
             transition: "background 150ms ease, transform 120ms ease",
           }}
         >
-          <Plus size={18} weight="bold" />
+          <Plus size={26} weight="bold" />
         </button>
       </div>
 
@@ -174,17 +175,13 @@ export function BodyweightQuickLog({
         style={{
           marginTop: 14,
           width: "100%",
-          padding: "11px 14px",
-          borderRadius: "var(--r-md)",
-          fontSize: 13,
+          height: "var(--h-action)",
+          borderRadius: "var(--r-pill)",
+          fontSize: 17,
           fontWeight: 700,
           border: "none",
-          background: saveDisabled
-            ? "var(--c-surface2)"
-            : "var(--c-pink)",
-          color: saveDisabled
-            ? "var(--c-text-subtle)"
-            : "var(--c-pink-fg, #fff)",
+          background: saveDisabled ? "var(--c-surface2)" : "var(--c-cta-bg)",
+          color: saveDisabled ? "var(--c-text-subtle)" : "var(--c-cta-fg, #fff)",
           cursor: saveDisabled ? "default" : "pointer",
           opacity: pending ? 0.7 : 1,
           transition: "background 150ms ease, color 150ms ease",
@@ -194,7 +191,7 @@ export function BodyweightQuickLog({
           ? "Tallennetaan…"
           : isSameAsLatest
           ? "Tallennettu"
-          : "Tallenna"}
+          : "Tallenna paino"}
       </button>
     </div>
   );
